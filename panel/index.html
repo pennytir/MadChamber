@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BMAD</title>
+    <style>
+      :root { color: var(--oc-fg); font-family: var(--oc-font, system-ui, sans-serif); background: var(--oc-bg); }
+      body { margin: 0; padding: 16px; font-size: 0.875rem; display: grid; gap: 16px; }
+      #root { visibility: hidden; display: grid; gap: 16px; }
+      h1 { font-size: 1.1rem; margin: 0; } h2 { font-size: 0.95rem; margin: 20px 0 8px; }
+      .head, .row { display: flex; gap: 8px; align-items: center; } .wrap { flex-wrap: wrap; }
+      .head { justify-content: space-between; } .muted { color: var(--oc-muted, #a0a9b1); } .small { font-size: 0.75rem; }
+      button, input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--oc-border, #30363c); background: var(--oc-elevated, #1d2226); color: inherit; cursor: pointer; }
+      button.primary { background: var(--oc-primary, #2f6f5e); color: #fff; }
+      input { flex: 1; min-width: 160px; background: var(--oc-bg); cursor: text; }
+      .fastlane, .search { display: grid; gap: 8px; }
+      .stage { display: grid; gap: 8px; }
+      .card { display: grid; gap: 4px; text-align: left; padding: 12px; }
+      .card .t { font-weight: 600; } .path { overflow-wrap: anywhere; }
+      .empty { border: 1px dashed var(--oc-border, #30363c); border-radius: 8px; padding: 12px; color: var(--oc-muted, #a0a9b1); }
+      pre.doc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--oc-elevated, #1d2226); border: 1px solid var(--oc-border, #30363c); border-radius: 8px; padding: 12px; }
+      @media (pointer: coarse) { button, input { min-height: 44px; } }
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <script src="main.js"></script>
+  </body>
+</html>
