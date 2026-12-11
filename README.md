@@ -5,7 +5,8 @@ A visual board for the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHO
 Implementation artifacts and stories, then draft the right BMAD workflow prompt in your
 current chat.
 
-![Board icon](assets/madchamber.svg)
+![BMAD board in OpenChamber: Analysis, Planning and Solutioning cards from a fixture BMAD project](docs/images/board.png)
+![Artifact detail with rendered markdown and Fast Lane, code review and retrospective actions](docs/images/detail.png)
 
 ## What it shows
 
