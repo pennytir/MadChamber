@@ -13,23 +13,62 @@ import {
   type Card,
 } from "./model.js";
 
+const VERSION = "0.4.0";
+const REPO_URL = "https://github.com/pennytir/MadChamber";
+const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
+const lineIcon = (inner: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const AGENT_ICONS: Record<string, string> = {
+  bmad: `<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5-2 2-5z"/>`,
+  "bmad-agent-analyst": `<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>`,
+  "bmad-agent-pm": `<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4h5v3h-5zM9 12h6M9 16h6"/>`,
+  "bmad-agent-ux-designer": `<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>`,
+  "bmad-agent-architect": `<path d="M12 3L5 21M12 3l7 18"/><path d="M8.5 13a5 5 0 0 0 7 0"/>`,
+  "bmad-agent-po": `<path d="M5 4v16M12 4v10M19 4v13"/><circle cx="5" cy="4" r="0.5" fill="currentColor"/><circle cx="12" cy="4" r="0.5" fill="currentColor"/><circle cx="19" cy="4" r="0.5" fill="currentColor"/>`,
+  "bmad-agent-dev": `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>`,
+};
+const WORKFLOW_AGENT: Record<string, string> = {
+  "fast-lane": "bmad-agent-dev",
+  "build-auto": "bmad-agent-dev",
+  analyze: "bmad-agent-analyst",
+  plan: "bmad-agent-pm",
+  design: "bmad-agent-architect",
+  stories: "bmad-agent-po",
+  review: "bmad-agent-dev",
+  retro: "bmad-agent-dev",
+  setup: "bmad",
+};
+
 const root = document.querySelector<HTMLElement>("#root");
 if (!root) throw new Error("Panel root is missing");
 root.innerHTML = `
 <header class="head">
-  <div><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
+  <span class="brand-monkey">${MONKEY}</span>
+  <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
   <button id="refresh" type="button">Refresh</button>
 </header>
+<section id="keypoints" class="keypoints" hidden>
+  <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>
+  <ul id="keypoints-list"></ul>
+</section>
 <section class="fastlane">
   <label for="goal">What do you want to change?</label>
   <div class="row"><input id="goal" placeholder="e.g. Add password reset flow" />
   <button id="fast" type="button" class="primary">Fast Lane build</button></div>
   <div id="workflows" class="row wrap"></div>
 </section>
-<details class="agents"><summary>BMAD agents</summary><ul id="agent-list"></ul></details>
+<section class="agents-block" aria-label="BMAD agents">
+  <h2>BMAD agents</h2>
+  <div id="agent-row" class="agent-row"></div>
+</section>
 <label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story…" /></label>
 <main id="board"></main>
-<section id="detail" hidden></section>`;
+<section id="detail" hidden></section>
+<footer class="foot">
+  <span class="foot-monkey">${MONKEY}</span>
+  <span>MadChamber v${VERSION}</span>
+  <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
+</footer>`;
 const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 const boardEl = $<HTMLElement>("#board");
 const detailEl = $<HTMLElement>("#detail");
@@ -63,7 +102,14 @@ function el(tag: string, cls: string, text?: string): HTMLElement {
   return n;
 }
 
-async function draft(prompt: string): Promise<void> {
+let lastAgentSkill: string | null = null;
+let lastHasOutput = false;
+
+async function draft(prompt: string, agentSkill?: string): Promise<void> {
+  if (agentSkill) {
+    lastAgentSkill = agentSkill;
+    renderAgents();
+  }
   const goal = goalEl.value.trim();
   try {
     await host.compose({ text: prompt + (goal ? goal : "(describe the change)"), mode: "append" });
@@ -71,6 +117,90 @@ async function draft(prompt: string): Promise<void> {
   } catch {
     await host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." });
   }
+}
+
+function activeAgents(): Set<string> {
+  const active = new Set<string>();
+  if (!lastHasOutput) active.add("bmad");
+  for (const c of cards) {
+    if (c.kind === "brief") active.add("bmad-agent-analyst");
+    if (c.kind === "prd") active.add("bmad-agent-pm");
+    if (c.kind === "ux") active.add("bmad-agent-ux-designer");
+    if (c.kind === "architecture") active.add("bmad-agent-architect");
+    if (c.kind === "epics" || c.kind === "sprint") active.add("bmad-agent-po");
+    if (c.status === "in-progress" || c.status === "review") active.add("bmad-agent-dev");
+  }
+  if (lastAgentSkill) active.add(lastAgentSkill);
+  return active;
+}
+
+function renderAgents(): void {
+  const row = $("#agent-row");
+  row.replaceChildren();
+  const active = activeAgents();
+  for (const a of AGENTS) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `agent-chip${active.has(a.skill) ? " active" : ""}`;
+    chip.title = `${a.role} (${a.skill}) — click to draft its workflow`;
+    chip.innerHTML = lineIcon(AGENT_ICONS[a.skill] ?? AGENT_ICONS.bmad!);
+    chip.append(el("span", "agent-name", a.name));
+    const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
+    const wf = WORKFLOWS.find((w) => w.id === wfId);
+    chip.addEventListener("click", () => void draft(wf?.prompt ?? "", a.skill));
+    row.append(chip);
+  }
+}
+
+function fingerprint(list: Card[]): string {
+  let h = 0;
+  const s = list.map((c) => `${c.path}:${c.status}:${c.tasksDone}/${c.tasksTotal}`).join("|");
+  for (let i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+  return h.toString(16);
+}
+
+function fallbackPoints(): string {
+  const live = cards.filter((c) => c.status === "in-progress" || c.status === "review");
+  const done = cards.filter((c) => c.stage === "done").length;
+  const lines = [
+    `${cards.length} BMAD artifacts on the board, ${done} done.`,
+    live.length ? `${live.length} in flight: ${live.map((c) => c.title).slice(0, 3).join(", ")}.` : "Nothing in flight — next ready story or Fast Lane build is the move.",
+    lastHasOutput ? "BMAD setup detected in this project." : "No BMAD output yet — run BMAD setup to start.",
+  ];
+  return lines.join("\n");
+}
+
+async function loadKeyPoints(): Promise<void> {
+  const section = $<HTMLElement>("#keypoints");
+  const listEl = $<HTMLElement>("#keypoints-list");
+  const kindEl = $<HTMLElement>("#keypoints-kind");
+  const key = `keypoints:${fingerprint(cards)}`;
+  let text = "";
+  let ai = false;
+  try {
+    const stored = await host.storage.get(key);
+    if (typeof stored === "string" && stored.trim()) text = stored;
+  } catch { /* storage unavailable */ }
+  if (!text) {
+    const summary = cards.map((c) => `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal})`).join("\n").slice(0, 3000);
+    try {
+      const r = await host.generate({
+        prompt: `BMAD board state:\n${summary}\n\nWrite exactly 3 short key-point lines about where this project stands and what happens next. Plain text lines only, no headings.`,
+        system: "You summarize BMAD Method project board state in 3 short factual lines.",
+        maxOutputTokens: 180,
+      });
+      text = r.text.trim();
+      ai = true;
+    } catch {
+      text = fallbackPoints();
+    }
+    void host.storage.set(key, text).catch(() => {});
+  }
+  listEl.replaceChildren(
+    ...text.split("\n").map((l) => l.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5).map((l) => el("li", "", l)),
+  );
+  kindEl.textContent = ai ? "· AI" : "";
+  section.hidden = false;
 }
 
 async function walk(host: HostClient): Promise<BmadFile[]> {
@@ -151,7 +281,7 @@ async function openCard(card: Card): Promise<void> {
   for (const w of WORKFLOWS.filter((w) => ["fast-lane", "review", "retro"].includes(w.id))) {
     const b = el("button", w.id === "fast-lane" ? "primary" : "", w.label) as HTMLButtonElement;
     b.type = "button";
-    b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`));
+    b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`, WORKFLOW_AGENT[w.id]));
     actions.append(b);
   }
   detailEl.append(actions);
@@ -193,13 +323,17 @@ async function load(): Promise<void> {
   setupEl.textContent = board.setup.hasOutput
     ? `${cards.length} artifacts · ${hasBmad ? "_bmad/ present" : "no _bmad/ found — run BMAD setup below"}`
     : "No BMAD output yet. Install: npx bmad-method install — then use “BMAD setup”.";
+  lastHasOutput = board.setup.hasOutput;
+  renderAgents();
   if (!board.setup.hasOutput && cards.length === 0) {
     boardEl.replaceChildren(
       el("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use “BMAD setup” above to draft the setup prompt in chat."),
     );
+    $("#keypoints").hidden = true;
     return;
   }
   renderBoard();
+  void loadKeyPoints();
 }
 
 const host = connectHost();
@@ -214,19 +348,16 @@ $("#q").addEventListener("input", (e) => {
   query = (e.target as HTMLInputElement).value.toLowerCase();
   renderBoard();
 });
-$("#fast").addEventListener("click", () => void draft(WORKFLOWS[0]!.prompt));
+$("#fast").addEventListener("click", () => void draft(WORKFLOWS[0]!.prompt, WORKFLOW_AGENT[WORKFLOWS[0]!.id]));
 for (const w of WORKFLOWS.slice(1)) {
   const b = el("button", "", w.label) as HTMLButtonElement;
   b.type = "button";
   b.title = w.skill;
-  b.addEventListener("click", () => void draft(w.prompt));
+  b.addEventListener("click", () => void draft(w.prompt, WORKFLOW_AGENT[w.id]));
   $("#workflows").append(b);
 }
-for (const a of AGENTS) {
-  const li = el("li", "");
-  li.append(el("strong", "", `${a.name} — `), el("span", "", a.role), el("span", "muted small", ` (${a.skill})`));
-  $("#agent-list").append(li);
-}
+$("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
+renderAgents();
 void load();
 window.addEventListener(
   "pagehide",

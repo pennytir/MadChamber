@@ -10,7 +10,10 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.equal(oc.apiVersion, 1);
   assert.equal(oc.id, "madchamber");
   assert.equal(oc.contributes.panel.entry, "panel/index.html");
-  assert.deepEqual([...oc.contributes.capabilities].sort(), ["files", "prompt"]);
+  assert.deepEqual([...oc.contributes.capabilities].sort(), ["files", "model", "prompt"]);
+  // Footer version in panel must match package version.
+  const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
+  assert.ok(panelSrc.includes(`const VERSION = "${pkg.version}"`), "panel VERSION sync");
   assert.equal(oc.contributes.service, undefined);
   assert.ok(existsSync(new URL("../panel/index.html", import.meta.url)));
   assert.ok(existsSync(new URL("../assets/madchamber.svg", import.meta.url)));

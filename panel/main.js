@@ -6097,23 +6097,60 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
+  var VERSION = "0.4.0";
+  var REPO_URL = "https://github.com/pennytir/MadChamber";
+  var MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
+  var lineIcon = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  var AGENT_ICONS = {
+    bmad: `<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5-2 2-5z"/>`,
+    "bmad-agent-analyst": `<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>`,
+    "bmad-agent-pm": `<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4h5v3h-5zM9 12h6M9 16h6"/>`,
+    "bmad-agent-ux-designer": `<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>`,
+    "bmad-agent-architect": `<path d="M12 3L5 21M12 3l7 18"/><path d="M8.5 13a5 5 0 0 0 7 0"/>`,
+    "bmad-agent-po": `<path d="M5 4v16M12 4v10M19 4v13"/><circle cx="5" cy="4" r="0.5" fill="currentColor"/><circle cx="12" cy="4" r="0.5" fill="currentColor"/><circle cx="19" cy="4" r="0.5" fill="currentColor"/>`,
+    "bmad-agent-dev": `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>`
+  };
+  var WORKFLOW_AGENT = {
+    "fast-lane": "bmad-agent-dev",
+    "build-auto": "bmad-agent-dev",
+    analyze: "bmad-agent-analyst",
+    plan: "bmad-agent-pm",
+    design: "bmad-agent-architect",
+    stories: "bmad-agent-po",
+    review: "bmad-agent-dev",
+    retro: "bmad-agent-dev",
+    setup: "bmad"
+  };
   var root = document.querySelector("#root");
   if (!root) throw new Error("Panel root is missing");
   root.innerHTML = `
 <header class="head">
-  <div><h1>BMAD Method</h1><p id="setup" class="muted">Loading\u2026</p></div>
+  <span class="brand-monkey">${MONKEY}</span>
+  <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading\u2026</p></div>
   <button id="refresh" type="button">Refresh</button>
 </header>
+<section id="keypoints" class="keypoints" hidden>
+  <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>
+  <ul id="keypoints-list"></ul>
+</section>
 <section class="fastlane">
   <label for="goal">What do you want to change?</label>
   <div class="row"><input id="goal" placeholder="e.g. Add password reset flow" />
   <button id="fast" type="button" class="primary">Fast Lane build</button></div>
   <div id="workflows" class="row wrap"></div>
 </section>
-<details class="agents"><summary>BMAD agents</summary><ul id="agent-list"></ul></details>
+<section class="agents-block" aria-label="BMAD agents">
+  <h2>BMAD agents</h2>
+  <div id="agent-row" class="agent-row"></div>
+</section>
 <label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story\u2026" /></label>
 <main id="board"></main>
-<section id="detail" hidden></section>`;
+<section id="detail" hidden></section>
+<footer class="foot">
+  <span class="foot-monkey">${MONKEY}</span>
+  <span>MadChamber v${VERSION}</span>
+  <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
+</footer>`;
   var $2 = (sel) => root.querySelector(sel);
   var boardEl = $2("#board");
   var detailEl = $2("#detail");
@@ -6142,7 +6179,13 @@ Please report this to https://github.com/markedjs/marked.`;
     if (text2 !== void 0) n.textContent = text2;
     return n;
   }
-  async function draft(prompt) {
+  var lastAgentSkill = null;
+  var lastHasOutput = false;
+  async function draft(prompt, agentSkill) {
+    if (agentSkill) {
+      lastAgentSkill = agentSkill;
+      renderAgents();
+    }
     const goal = goalEl.value.trim();
     try {
       await host.compose({ text: prompt + (goal ? goal : "(describe the change)"), mode: "append" });
@@ -6150,6 +6193,90 @@ Please report this to https://github.com/markedjs/marked.`;
     } catch {
       await host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." });
     }
+  }
+  function activeAgents() {
+    const active2 = /* @__PURE__ */ new Set();
+    if (!lastHasOutput) active2.add("bmad");
+    for (const c of cards) {
+      if (c.kind === "brief") active2.add("bmad-agent-analyst");
+      if (c.kind === "prd") active2.add("bmad-agent-pm");
+      if (c.kind === "ux") active2.add("bmad-agent-ux-designer");
+      if (c.kind === "architecture") active2.add("bmad-agent-architect");
+      if (c.kind === "epics" || c.kind === "sprint") active2.add("bmad-agent-po");
+      if (c.status === "in-progress" || c.status === "review") active2.add("bmad-agent-dev");
+    }
+    if (lastAgentSkill) active2.add(lastAgentSkill);
+    return active2;
+  }
+  function renderAgents() {
+    const row = $2("#agent-row");
+    row.replaceChildren();
+    const active2 = activeAgents();
+    for (const a of AGENTS) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `agent-chip${active2.has(a.skill) ? " active" : ""}`;
+      chip.title = `${a.role} (${a.skill}) \u2014 click to draft its workflow`;
+      chip.innerHTML = lineIcon(AGENT_ICONS[a.skill] ?? AGENT_ICONS.bmad);
+      chip.append(el2("span", "agent-name", a.name));
+      const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
+      const wf = WORKFLOWS.find((w) => w.id === wfId);
+      chip.addEventListener("click", () => void draft(wf?.prompt ?? "", a.skill));
+      row.append(chip);
+    }
+  }
+  function fingerprint(list) {
+    let h2 = 0;
+    const s = list.map((c) => `${c.path}:${c.status}:${c.tasksDone}/${c.tasksTotal}`).join("|");
+    for (let i = 0; i < s.length; i++) h2 = h2 * 31 + s.charCodeAt(i) >>> 0;
+    return h2.toString(16);
+  }
+  function fallbackPoints() {
+    const live = cards.filter((c) => c.status === "in-progress" || c.status === "review");
+    const done = cards.filter((c) => c.stage === "done").length;
+    const lines = [
+      `${cards.length} BMAD artifacts on the board, ${done} done.`,
+      live.length ? `${live.length} in flight: ${live.map((c) => c.title).slice(0, 3).join(", ")}.` : "Nothing in flight \u2014 next ready story or Fast Lane build is the move.",
+      lastHasOutput ? "BMAD setup detected in this project." : "No BMAD output yet \u2014 run BMAD setup to start."
+    ];
+    return lines.join("\n");
+  }
+  async function loadKeyPoints() {
+    const section = $2("#keypoints");
+    const listEl = $2("#keypoints-list");
+    const kindEl = $2("#keypoints-kind");
+    const key = `keypoints:${fingerprint(cards)}`;
+    let text2 = "";
+    let ai = false;
+    try {
+      const stored = await host.storage.get(key);
+      if (typeof stored === "string" && stored.trim()) text2 = stored;
+    } catch {
+    }
+    if (!text2) {
+      const summary = cards.map((c) => `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal})`).join("\n").slice(0, 3e3);
+      try {
+        const r = await host.generate({
+          prompt: `BMAD board state:
+${summary}
+
+Write exactly 3 short key-point lines about where this project stands and what happens next. Plain text lines only, no headings.`,
+          system: "You summarize BMAD Method project board state in 3 short factual lines.",
+          maxOutputTokens: 180
+        });
+        text2 = r.text.trim();
+        ai = true;
+      } catch {
+        text2 = fallbackPoints();
+      }
+      void host.storage.set(key, text2).catch(() => {
+      });
+    }
+    listEl.replaceChildren(
+      ...text2.split("\n").map((l3) => l3.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5).map((l3) => el2("li", "", l3))
+    );
+    kindEl.textContent = ai ? "\xB7 AI" : "";
+    section.hidden = false;
   }
   async function walk(host2) {
     const files = [];
@@ -6226,7 +6353,7 @@ Please report this to https://github.com/markedjs/marked.`;
     for (const w of WORKFLOWS.filter((w2) => ["fast-lane", "review", "retro"].includes(w2.id))) {
       const b = el2("button", w.id === "fast-lane" ? "primary" : "", w.label);
       b.type = "button";
-      b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`));
+      b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`, WORKFLOW_AGENT[w.id]));
       actions.append(b);
     }
     detailEl.append(actions);
@@ -6265,13 +6392,17 @@ Please report this to https://github.com/markedjs/marked.`;
     void host.setBadge(live > 0 ? live : null).catch(() => {
     });
     setupEl.textContent = board.setup.hasOutput ? `${cards.length} artifacts \xB7 ${hasBmad ? "_bmad/ present" : "no _bmad/ found \u2014 run BMAD setup below"}` : "No BMAD output yet. Install: npx bmad-method install \u2014 then use \u201CBMAD setup\u201D.";
+    lastHasOutput = board.setup.hasOutput;
+    renderAgents();
     if (!board.setup.hasOutput && cards.length === 0) {
       boardEl.replaceChildren(
         el2("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use \u201CBMAD setup\u201D above to draft the setup prompt in chat.")
       );
+      $2("#keypoints").hidden = true;
       return;
     }
     renderBoard();
+    void loadKeyPoints();
   }
   var host = connectHost();
   var offReady = host.onReady((ready) => {
@@ -6285,19 +6416,17 @@ Please report this to https://github.com/markedjs/marked.`;
     query = e.target.value.toLowerCase();
     renderBoard();
   });
-  $2("#fast").addEventListener("click", () => void draft(WORKFLOWS[0].prompt));
+  $2("#fast").addEventListener("click", () => void draft(WORKFLOWS[0].prompt, WORKFLOW_AGENT[WORKFLOWS[0].id]));
   for (const w of WORKFLOWS.slice(1)) {
     const b = el2("button", "", w.label);
     b.type = "button";
     b.title = w.skill;
-    b.addEventListener("click", () => void draft(w.prompt));
+    b.addEventListener("click", () => void draft(w.prompt, WORKFLOW_AGENT[w.id]));
     $2("#workflows").append(b);
   }
-  for (const a of AGENTS) {
-    const li = el2("li", "");
-    li.append(el2("strong", "", `${a.name} \u2014 `), el2("span", "", a.role), el2("span", "muted small", ` (${a.skill})`));
-    $2("#agent-list").append(li);
-  }
+  $2("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {
+  }));
+  renderAgents();
   void load();
   window.addEventListener(
     "pagehide",

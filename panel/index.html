@@ -5,26 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>BMAD</title>
     <style>
-      :root { color: var(--oc-fg); font-family: var(--oc-font, system-ui, sans-serif); background: var(--oc-bg); }
+      :root {
+        color: var(--oc-fg);
+        font-family: var(--oc-font, system-ui, sans-serif);
+        background: var(--oc-bg);
+        --mc-accent: var(--oc-error-text, #e5534b);
+        --mc-accent-soft: color-mix(in srgb, var(--oc-error-text, #e5534b) 16%, transparent);
+        --mc-line: var(--oc-border, #30363c);
+      }
       body { margin: 0; padding: 16px; font-size: 0.875rem; display: grid; gap: 16px; }
       #root { visibility: hidden; display: grid; gap: 16px; }
-      h1 { font-size: 1.1rem; margin: 0; } h2 { font-size: 0.95rem; margin: 20px 0 8px; }
-      .head, .row { display: flex; gap: 8px; align-items: center; } .wrap { flex-wrap: wrap; }
-      .head { justify-content: space-between; } .muted { color: var(--oc-muted, #a0a9b1); } .small { font-size: 0.75rem; }
-      button, input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--oc-border, #30363c); background: var(--oc-elevated, #1d2226); color: inherit; cursor: pointer; }
-      button.primary { background: var(--oc-primary, #2f6f5e); color: #fff; }
+      h1 { font-size: 1.15rem; margin: 0; }
+      h2 { font-size: 0.95rem; margin: 20px 0 8px; }
+      .head { display: flex; gap: 12px; align-items: center; border-bottom: 3px solid var(--mc-accent-soft); padding-bottom: 12px; }
+      .head-title { flex: 1; min-width: 0; }
+      .brand-monkey svg { width: 38px; height: 38px; color: var(--mc-accent); display: block; }
+      .row { display: flex; gap: 8px; align-items: center; } .wrap { flex-wrap: wrap; }
+      .muted { color: var(--oc-muted, #a0a9b1); } .small { font-size: 0.75rem; }
+      button, input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 2px solid var(--mc-line); background: var(--oc-elevated, #1d2226); color: inherit; cursor: pointer; }
+      button.primary { background: var(--mc-accent-soft); border-color: var(--mc-accent); color: var(--oc-fg); font-weight: 600; }
+      button.linklike { border: none; background: none; color: var(--mc-accent); text-decoration: underline; padding: 2px; }
       input { flex: 1; min-width: 160px; background: var(--oc-bg); cursor: text; }
       .fastlane, .search { display: grid; gap: 8px; }
+      .keypoints { border: 2px solid var(--mc-line); border-left: 5px solid var(--mc-accent); background: var(--mc-accent-soft); border-radius: 8px; padding: 4px 14px 10px; }
+      .keypoints h2 { margin-top: 10px; }
+      .keypoints ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
       .stage { display: grid; gap: 8px; }
-      .card { display: grid; gap: 4px; text-align: left; padding: 12px; }
+      .stage h2 { border-left: 4px solid var(--mc-accent); padding-left: 10px; }
+      .card { display: grid; gap: 4px; text-align: left; padding: 12px; border-width: 2px; }
+      .card:hover { border-color: var(--mc-accent); }
       .card .t { font-weight: 600; } .path { overflow-wrap: anywhere; }
-      .empty { border: 1px dashed var(--oc-border, #30363c); border-radius: 8px; padding: 12px; color: var(--oc-muted, #a0a9b1); }
-      .doc { overflow-wrap: anywhere; line-height: 1.6; background: var(--oc-elevated, #1d2226); border: 1px solid var(--oc-border, #30363c); border-radius: 8px; padding: 12px; }
+      .empty { border: 2px dashed var(--mc-line); border-radius: 8px; padding: 12px; color: var(--oc-muted, #a0a9b1); }
+      .agents-block h2 { margin-top: 0; }
+      .agent-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
+      .agent-chip { display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 8px 6px; border: 2px solid var(--mc-line); border-radius: 10px; background: var(--oc-elevated, #1d2226); }
+      .agent-chip svg { width: 26px; height: 26px; }
+      .agent-name { font-weight: 600; font-size: 0.8125rem; }
+      .agent-chip.active { border-color: var(--mc-accent); box-shadow: 0 0 0 2px var(--mc-accent-soft), 0 0 14px var(--mc-accent-soft); }
+      .agent-chip.active svg { color: var(--mc-accent); animation: mc-pulse 1.6s ease-in-out infinite; }
+      @keyframes mc-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.75; } }
+      @media (prefers-reduced-motion: reduce) { .agent-chip.active svg { animation: none; } }
+      .doc { overflow-wrap: anywhere; line-height: 1.6; background: var(--oc-elevated, #1d2226); border: 2px solid var(--mc-line); border-radius: 8px; padding: 12px; }
       .doc h1 { font-size: 1.3rem; } .doc h2 { font-size: 1.1rem; } .doc h3 { font-size: 1rem; }
       .doc pre { white-space: pre-wrap; overflow-x: auto; background: var(--oc-bg); padding: 8px; border-radius: 6px; }
       .doc code { font-family: var(--oc-mono, monospace); } .doc table { border-collapse: collapse; }
-      .doc th, .doc td { border: 1px solid var(--oc-border, #30363c); padding: 6px 10px; }
-      .doc a { color: var(--oc-primary-text, var(--oc-fg)); } .doc blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid var(--oc-border); color: var(--oc-muted); }
+      .doc th, .doc td { border: 1px solid var(--mc-line); padding: 6px 10px; }
+      .doc a { color: var(--oc-primary-text, var(--oc-fg)); } .doc blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid var(--mc-line); color: var(--oc-muted); }
+      .foot { border-top: 3px solid var(--mc-accent-soft); padding-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .foot-monkey svg { width: 20px; height: 20px; color: var(--mc-accent); display: block; }
       @media (pointer: coarse) { button, input { min-height: 44px; } }
     </style>
   </head>
