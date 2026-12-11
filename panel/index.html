@@ -202,11 +202,9 @@
       .crumb { display: flex; gap: 8px; align-items: baseline; font-weight: 600; margin-bottom: 10px; }
       .crumb-back { font-size: 0.95rem; }
       #root[data-page="settings"] .main-view, #root[data-page="agents"] .main-view { display: none !important; }
-      #root.panel-collapsed .main-view { display: none !important; }
-      #root.panel-collapsed .head { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
-      #root.panel-collapsed .head-title .muted, #root.panel-collapsed .head-actions { display: none; }
-      #root.panel-collapsed .brand-monkey { width: 36px; height: 36px; }
-      #root.panel-collapsed #root { gap: 0; }
+      #root.panel-collapsed > :not(#miniwin):not(#mini-btn) { display: none !important; }
+      #root.panel-collapsed { background: transparent; min-height: 0; gap: 0; }
+      html:has(#root.panel-collapsed), html:has(#root.panel-collapsed) body { background: transparent; }
       .miniwin {
         position: fixed; right: 14px; bottom: calc(14px + var(--oc-keyboard, 0px)); z-index: 30;
         width: min(360px, calc(100vw - 28px));
@@ -279,6 +277,6 @@
   </head>
   <body>
     <main id="root"></main>
-    <script src="main.js"></script>
+    <script src="main.js?v=1.2.8"></script>
   </body>
 </html>
