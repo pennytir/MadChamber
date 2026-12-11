@@ -4,8 +4,13 @@ import { Marked } from "marked";
 import DOMPurify from "dompurify";
 import { AVATARS } from "./avatars.js";
 import {
+  AGE_GROUPS,
   AGENTS,
   EXAMPLE_FILES,
+  poolAvatarFor,
+  PRONOUN_GROUPS,
+  PERSONA_DEFS,
+  EMOTIONS,
   SCAN_ROOTS,
   STAGES,
   WORKFLOWS,
@@ -14,12 +19,20 @@ import {
   isBmadPath,
   type BmadFile,
   type Card,
+  type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.0.2";
+const VERSION = "1.1.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
-const HEART = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.5 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1 0.5)"/></svg>`;
+const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
+const GLYPH = {
+  refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg>`,
+  expand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+  minus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.62.29 1.04.9 1.11 1.55a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1.11H21a2 2 0 1 1 0 4h-.09c-.65.07-1.26.49-1.51 1z"/></svg>`,
+};
 const CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -49,20 +62,22 @@ const WORKFLOW_AGENT: Record<string, string> = {
 
 const root = document.querySelector<HTMLElement>("#root");
 if (!root) throw new Error("Panel root is missing");
+const rootEl: HTMLElement = root;
 root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
-  <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${HEART}<span id="stars-count">—</span></button>
-  <button id="refresh" type="button">Refresh</button>
-  <button id="popout" type="button" title="Open as full page">Pop out</button>
-  <button id="minimize" type="button" title="Minimize to ape circle">Minimize</button>
+  <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span id="stars-count">—</span></button>
+  <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
+  <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
+  <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>
+  <button id="open-settings" type="button" class="icon-btn" title="Prompt settings">${GLYPH.gear}</button>
 </header>
-<section id="keypoints" class="keypoints" hidden>
+<section id="keypoints" class="keypoints main-view" hidden>
   <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>
   <ul id="keypoints-list"></ul>
 </section>
-<section class="fastlane">
+<section class="fastlane main-view">
   <label for="goal">What do you want to change?</label>
   <div class="row"><input id="goal" placeholder="e.g. Add password reset flow" />
   <button id="fast" type="button" class="primary">Fast Lane build</button></div>
@@ -73,40 +88,76 @@ root.innerHTML = `
     <button type="button" data-lane="review">Review after</button>
   </div>
   <ul id="lane-thread" class="lane-thread"></ul>
-  <details class="prefs">
-    <summary>Prompt settings</summary>
+</section>
+<section id="settings-page" class="page-view" hidden>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ BMAD</button><span class="muted">/</span><span>Prompt settings</span></nav>
+  <div class="prefs">
     <label><input type="checkbox" id="pref-goal" checked /> Include goal text</label>
     <label><input type="checkbox" id="pref-status" /> Include board status</label>
     <label><input type="checkbox" id="pref-path" /> Include file path (detail actions)</label>
     <input id="pref-custom" type="text" placeholder="Always add to prompts… e.g. Conventional Commits, pnpm only" />
-  </details>
+  </div>
 </section>
-<section id="memory" class="memory" hidden>
+<section id="agents-page" class="page-view" hidden>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ BMAD</button><span class="muted">/</span><span>Agents</span></nav>
+  <div class="row wrap">
+    <button id="conjure-btn" type="button" class="primary">Conjure agent…</button>
+    <span class="muted small">10-question interview in chat, then avatar + agent installed for you.</span>
+  </div>
+  <div id="persona-list" class="persona-list"></div>
+  <form id="persona-add" class="persona-add">
+    <h3>Add agent manually</h3>
+    <div class="row wrap">
+      <input id="add-name" placeholder="Name e.g. Nova" required />
+      <select id="add-pronouns"></select>
+      <select id="add-age"></select>
+      <select id="add-emotion"></select>
+      <select id="add-skill"></select>
+      <button type="submit" class="primary">Add agent</button>
+    </div>
+  </form>
+</section>
+<section id="memory" class="memory main-view" hidden>
   <h2>Project memory</h2>
   <ul id="memory-list"></ul>
 </section>
-<section class="agents-block" aria-label="BMAD agents">
-  <h2>BMAD agents</h2>
+<section class="agents-block main-view" aria-label="BMAD agents">
+  <h2>BMAD agents <button type="button" class="linklike" id="open-agents">Customize…</button></h2>
   <div id="agent-row" class="agent-row"></div>
 </section>
-<label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story…" /></label>
-<section id="example-banner" class="example-banner" hidden>
+<label class="search main-view">Search artifacts <input id="q" type="search" placeholder="brief, prd, story…" /></label>
+<section id="example-banner" class="example-banner main-view" hidden>
   <p><strong>Example project</strong> — packaged dummy BMAD data so you can see the board. Not your files.</p>
   <div class="row wrap">
     <button id="example-try" type="button" class="primary">Try example prompt</button>
     <button id="example-clear" type="button">Clear Example</button>
   </div>
 </section>
-<main id="board"></main>
-<section id="detail" hidden></section>
-<footer class="foot">
+<main id="board" class="main-view"></main>
+<section id="detail" class="main-view" hidden></section>
+<footer class="foot main-view">
   <span class="foot-monkey">${MONKEY}</span>
   <span>MadChamber v${VERSION}</span>
   <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
-<div id="mini" class="mini" hidden>
-  <button id="mini-btn" type="button" class="mini-btn" title="Restore MadChamber panel">${MONKEY}<span>MadChamber</span></button>
+<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
+<div id="miniwin" class="miniwin glass" hidden>
+  <div class="miniwin-head" id="miniwin-head">
+    <span class="miniwin-ape">${MONKEY}</span><strong>MadChamber</strong><span id="miniwin-status" class="muted small"></span>
+    <span class="miniwin-spacer"></span>
+    <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
+    <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>
+  </div>
+  <div class="miniwin-body">
+    <p id="miniwin-line" class="muted small">Board summary loads in panel.</p>
+    <div class="row"><input id="mini-goal" placeholder="What do you want to change?" /><button type="button" id="mini-send" class="primary">Send</button></div>
+    <div class="row wrap">
+      <button type="button" data-mini="annoyed">Just build it</button>
+      <button type="button" data-mini="plan">Plan first</button>
+      <button type="button" data-mini="review">Review</button>
+    </div>
+  </div>
 </div>`;
 const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 const boardEl = $<HTMLElement>("#board");
@@ -123,6 +174,24 @@ let manualTags = new Map<string, string[]>();
 const undoStack: { path: string; prev: string }[] = [];
 type Prefs = { goal: boolean; status: boolean; path: boolean; custom: string };
 let prefs: Prefs = { goal: true, status: false, path: true, custom: "" };
+let personas: PersonaDef[] = PERSONA_DEFS.map((x) => ({ ...x }));
+const POOL_SIZES: Record<string, number> = {};
+for (const pr of PRONOUN_GROUPS) for (const age of AGE_GROUPS) POOL_SIZES[`${pr.replace("/", "-")}/${age}`] = pr === "we/us" && (age === "middle-aged" || age === "senior") ? 6 : 7;
+
+async function saveAgents(): Promise<void> {
+  if (exampleActive) { void host.toast({ kind: "info", message: "Example only — agent changes are not saved." }); return; }
+  try {
+    await host.writeFile("_bmad-output/madchamber-agents.json", JSON.stringify({ agents: personas }, null, 2));
+  } catch { void host.toast({ kind: "error", message: "Could not save agents file." }); }
+}
+
+function avatarHtml(persona: PersonaDef): string {
+  if (persona.avatar) {
+    const initial = (persona.name[0] ?? "?").toUpperCase();
+    return `<span class="avatar"><span class="avatar-initial">${initial}</span><img class="avatar-img" src="../${persona.avatar}" alt="" onerror="this.remove()" /></span>`;
+  }
+  return `<span class="avatar">${AVATARS[persona.skill] ?? MONKEY}</span>`;
+}
 
 const escapeHtml = (t: string) =>
   t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -206,19 +275,30 @@ function renderAgents(): void {
   const row = $("#agent-row");
   row.replaceChildren();
   const active = activeAgents();
-  for (const a of AGENTS) {
+  for (const persona of personas) {
     const chip = document.createElement("button");
     chip.type = "button";
-    chip.className = `agent-chip${active.has(a.skill) ? " active" : ""}`;
-    chip.title = `${a.role} (${a.skill}) — click to draft its workflow`;
-    chip.innerHTML = `<span class="avatar">${AVATARS[a.skill] ?? MONKEY}</span>`;
-    chip.append(el("span", "agent-name", a.name));
-    const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
-    const wf = WORKFLOWS.find((w) => w.id === wfId);
-    chip.addEventListener("click", () => void draft(wf?.prompt ?? "", a.skill));
+    const isActive = persona.enabled && active.has(persona.skill);
+    chip.className = `agent-chip${isActive ? " active" : ""}${persona.enabled ? "" : " disabled"}`;
+    chip.title = persona.enabled
+      ? `${persona.name} — ${persona.role} (${persona.skill}) · ${persona.pronouns} · click to draft its workflow`
+      : `${persona.name} is off — click to draft with the bmad chief instead`;
+    chip.innerHTML = avatarHtml(persona);
+    chip.append(el("span", "agent-name", persona.name));
+    chip.addEventListener("click", () => {
+      if (!persona.enabled) {
+        void host.toast({ kind: "info", message: `${persona.name} is off — drafting with bmad chief instead.` });
+        const wf = WORKFLOWS.find((w) => w.id === "fast-lane")!;
+        void draft(wf.prompt, "bmad");
+        return;
+      }
+      const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
+      const wf = WORKFLOWS.find((w) => w.id === wfId);
+      void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).\n\n`, persona.skill);
+    });
     row.append(chip);
   }
-  $("#mini-btn").classList.toggle("glow", active.size > 0);
+  $("#mini-btn").classList.toggle("glow", [...active].some((sk) => personas.some((x) => x.skill === sk && x.enabled)));
 }
 
 function fingerprint(list: Card[]): string {
@@ -564,6 +644,18 @@ async function load(): Promise<void> {
   } catch {
     /* not installed */
   }
+  personas = PERSONA_DEFS.map((x) => ({ ...x }));
+  try {
+    const rawAgents = JSON.parse((await host.readFile("_bmad-output/madchamber-agents.json")).content) as { agents?: PersonaDef[] };
+    if (Array.isArray(rawAgents.agents)) {
+      for (const entry of rawAgents.agents) {
+        if (!entry || typeof entry.id !== "string") continue;
+        const idx = personas.findIndex((x) => x.id === entry.id);
+        if (idx >= 0) personas[idx] = { ...personas[idx]!, ...entry };
+        else personas.push({ ...entry, enabled: entry.enabled !== false, custom: true });
+      }
+    }
+  } catch { /* built-in personas only */ }
   manualTags = new Map();
   try {
     const raw = JSON.parse((await host.readFile("_bmad-output/madchamber-tags.json")).content) as Record<string, string[]>;
@@ -652,10 +744,61 @@ void (async () => {
   for (const n of [g, st, pa]) n.addEventListener("change", save);
   cu.addEventListener("input", save);
 })();
-// Pop-out (full page surface) + minimize to glowing ape circle
-$("#popout").addEventListener("click", () => void host.openSurface("plugin:madchamber").catch(() => void host.toast({ kind: "error", message: "Pop-out unavailable here — open BMAD from Pages for full-screen." })));
-$("#minimize").addEventListener("click", () => { $("#mini").hidden = false; });
-$("#mini-btn").addEventListener("click", () => { $("#mini").hidden = true; });
+// Breadcrumb pages (settings / agents) via root dataset.page
+function showPage(page: string): void {
+  rootEl.dataset.page = page;
+  $("#settings-page").hidden = page !== "settings";
+  $("#agents-page").hidden = page !== "agents";
+  if (!page) renderBoard();
+  else { detailEl.hidden = true; boardEl.hidden = true; }
+}
+$("#open-settings").addEventListener("click", () => showPage("settings"));
+$("#open-agents").addEventListener("click", () => { renderPersonas(); showPage("agents"); });
+for (const b of [...root.querySelectorAll<HTMLButtonElement>("[data-back]")]) b.addEventListener("click", () => showPage(""));
+$("#conjure-btn").addEventListener("click", () => void draft("Use the conjure skill: interview me with the native question tool (10 questions), then insert my agent into _bmad-output/madchamber-agents.json, assign a pooled avatar, and call madchamber_install_agent.\n\n", "bmad"));
+
+// Mini window: bottom-right docked card, draggable, minimize to glowing ape circle, close to exit
+const miniwin = $<HTMLElement>("#miniwin");
+const miniCircle = $<HTMLButtonElement>("#mini-btn");
+function syncMiniLine(): void {
+  const live = cards.filter((c) => c.status === "in-progress" || c.status === "review").length;
+  $("#miniwin-line").textContent = exampleActive ? "Example board — clear it in the main panel for your real board." : `${cards.length} artifacts · ${live} in flight`;
+  $("#miniwin-status").textContent = exampleActive ? "example" : "";
+}
+function openMini(): void { miniwin.hidden = false; miniCircle.hidden = true; syncMiniLine(); }
+function toCircle(): void { miniwin.hidden = true; miniCircle.hidden = false; syncMiniLine(); }
+function closeMini(): void { miniwin.hidden = true; miniCircle.hidden = true; }
+$("#popout").addEventListener("click", openMini);
+$("#minimize").addEventListener("click", toCircle);
+miniCircle.addEventListener("click", openMini);
+$(".miniwin-min").addEventListener("click", toCircle);
+$(".miniwin-close").addEventListener("click", closeMini);
+const miniHead = $<HTMLElement>("#miniwin-head");
+miniHead.addEventListener("pointerdown", (e) => {
+  if ((e.target as HTMLElement).closest("button")) return;
+  const rect = miniwin.getBoundingClientRect();
+  const dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+  miniHead.setPointerCapture(e.pointerId);
+  const move = (ev: PointerEvent) => {
+    const x = Math.min(Math.max(8, ev.clientX - dx), window.innerWidth - 90);
+    const y = Math.min(Math.max(8, ev.clientY - dy), window.innerHeight - 70);
+    miniwin.style.left = `${x}px`; miniwin.style.top = `${y}px`; miniwin.style.right = "auto"; miniwin.style.bottom = "auto";
+  };
+  const up = () => { miniHead.removeEventListener("pointermove", move); miniHead.removeEventListener("pointerup", up); };
+  miniHead.addEventListener("pointermove", move);
+  miniHead.addEventListener("pointerup", up);
+});
+function miniSendWorkflow(id: string): void {
+  const miniGoal = $<HTMLInputElement>("#mini-goal").value.trim();
+  goalEl.value = miniGoal;
+  if (id === "annoyed") { const wf = WORKFLOWS.find((w) => w.id === "annoyed")!; void laneDraft(wf.prompt, WORKFLOW_AGENT[wf.id]!, "Just build it"); }
+  else if (id === "plan") void laneDraft("Use madchamber-analyze then madchamber-plan for this. Stop after PRD for my review:\n\n", "bmad-agent-pm", "Plan first");
+  else if (id === "review") void laneDraft("Use madchamber-review (bmad-code-review) on the latest change against its story criteria:\n\n", "bmad-agent-dev", "Review");
+  else void laneDraft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id]!, "Fast Lane build");
+}
+$("#mini-send").addEventListener("click", () => miniSendWorkflow("fast"));
+$<HTMLInputElement>("#mini-goal").addEventListener("keydown", (e) => { if (e.key === "Enter") miniSendWorkflow("fast"); });
+for (const b of [...root.querySelectorAll<HTMLButtonElement>("[data-mini]")]) b.addEventListener("click", () => miniSendWorkflow(b.dataset.mini!));
 for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   const b = el("button", "", w.label) as HTMLButtonElement;
   b.type = "button";
@@ -700,6 +843,95 @@ $("#example-clear").addEventListener("click", async () => {
   $("#keypoints").hidden = true;
   void load();
 });
+function selectOptions(values: readonly string[], current: string): string {
+  return values.map((v) => `<option ${v === current ? "selected" : ""}>${v}</option>`).join("");
+}
+function renderPersonas(): void {
+  const list = $("#persona-list");
+  list.replaceChildren();
+  for (const persona of personas) {
+    const card = el("div", `persona-card${persona.enabled ? "" : " disabled"}`);
+    const top = el("div", "row wrap");
+    top.innerHTML = avatarHtml(persona);
+    top.append(el("strong", "", persona.name));
+    const on = document.createElement("label");
+    on.className = "persona-on";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = persona.enabled;
+    on.append(cb, el("span", "", persona.enabled ? "On" : "Off"));
+    cb.addEventListener("change", async () => {
+      persona.enabled = cb.checked;
+      await saveAgents(); renderAgents(); renderPersonas();
+      void host.toast({ kind: "info", message: `${persona.name} ${persona.enabled ? "enabled" : "disabled — swarm steps for this agent will be skipped"}.` });
+    });
+    top.append(on);
+    const reroll = el("button", "", "Reroll avatar") as HTMLButtonElement;
+    reroll.type = "button";
+    reroll.addEventListener("click", async () => {
+      const dir = persona.pronouns.replace("/", "-");
+      const n = POOL_SIZES[`${dir}/${persona.ageGroup}`] ?? 7;
+      persona.avatar = `assets/avatars/pool/${dir}/${persona.ageGroup}-${String(Math.floor(Math.random() * n) + 1).padStart(3, "0")}.svg`;
+      await saveAgents(); renderAgents(); renderPersonas();
+    });
+    top.append(reroll);
+    if (persona.custom) {
+      const del = el("button", "", "Remove") as HTMLButtonElement;
+      del.type = "button";
+      del.addEventListener("click", async () => {
+        personas = personas.filter((x) => x.id !== persona.id);
+        await saveAgents(); renderAgents(); renderPersonas();
+      });
+      top.append(del);
+    }
+    const fields = el("div", "row wrap persona-fields");
+    const nameIn = document.createElement("input"); nameIn.value = persona.name; nameIn.placeholder = "Name";
+    const bioIn = document.createElement("input"); bioIn.value = persona.bio; bioIn.placeholder = "Bio";
+    const pronSel = document.createElement("select"); pronSel.innerHTML = selectOptions(PRONOUN_GROUPS, persona.pronouns);
+    const ageSel = document.createElement("select"); ageSel.innerHTML = selectOptions(AGE_GROUPS, persona.ageGroup);
+    const emoSel = document.createElement("select"); emoSel.innerHTML = selectOptions(EMOTIONS, persona.emotion);
+    const colorIn = document.createElement("input"); colorIn.type = "color"; colorIn.value = persona.color; colorIn.title = "Avatar color";
+    const apply = async () => {
+      persona.name = nameIn.value.trim() || persona.name;
+      persona.bio = bioIn.value;
+      persona.pronouns = pronSel.value; persona.ageGroup = ageSel.value; persona.emotion = emoSel.value; persona.color = colorIn.value;
+      persona.avatar = poolAvatarFor(persona.id, persona.pronouns, persona.ageGroup, POOL_SIZES);
+      await saveAgents(); renderAgents();
+    };
+    for (const n of [nameIn, bioIn]) n.addEventListener("change", () => void apply());
+    for (const n of [pronSel, ageSel, emoSel]) n.addEventListener("change", () => void apply());
+    colorIn.addEventListener("change", () => void apply());
+    fields.append(nameIn, pronSel, ageSel, emoSel, colorIn, bioIn);
+    card.append(top, fields);
+    list.append(card);
+  }
+}
+{
+  const pron = $<HTMLSelectElement>("#add-pronouns");
+  const age = $<HTMLSelectElement>("#add-age");
+  const emo = $<HTMLSelectElement>("#add-emotion");
+  const skills = [...new Set(WORKFLOWS.map((w) => w.skill))].sort();
+  const skillSel = $<HTMLSelectElement>("#add-skill");
+  skillSel.innerHTML = skills.map((x) => `<option>${x}</option>`).join("");
+  pron.innerHTML = selectOptions(PRONOUN_GROUPS, "they/them");
+  age.innerHTML = selectOptions(AGE_GROUPS, "adult");
+  emo.innerHTML = selectOptions(EMOTIONS, "calm");
+  $<HTMLFormElement>("#persona-add").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $<HTMLInputElement>("#add-name").value.trim();
+    if (!name) return;
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!id || personas.some((x) => x.id === id)) { void host.toast({ kind: "error", message: "Name taken or invalid — pick another." }); return; }
+    const persona: PersonaDef = {
+      id, name, role: "Custom advisor", skill: skillSel.value, pronouns: pron.value, ageGroup: age.value,
+      emotion: emo.value, bio: "", color: "#8B5CF6", enabled: true,
+      avatar: poolAvatarFor(id, pron.value, age.value, POOL_SIZES), custom: true,
+    };
+    personas.push(persona);
+    await saveAgents(); renderAgents(); renderPersonas();
+    ($<HTMLInputElement>("#add-name")).value = "";
+    void host.toast({ kind: "success", message: `${name} conjured into the roster (avatar assigned from pool).` });
+  });
+}
 renderAgents();
 void load();
 window.addEventListener(

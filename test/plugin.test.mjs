@@ -122,3 +122,35 @@ test("madchamber_search ranks content matches with snippets (local RAG-lite)", a
   assert.match(content, /1-2-search\.md \(score/);
   assert.match(content, /L\d+: # Search|Index/);
 });
+
+test("custom agents from project file install with demographics; disabled hides", async () => {
+  const dir = await fixture();
+  await writeFile(join(dir, "_bmad-output/madchamber-agents.json"), JSON.stringify({ agents: [
+    { id: "amelia", enabled: false },
+    { id: "zeta", name: "Zeta", role: "Custom advisor", skill: "madchamber-build", pronouns: "ze/zir", ageGroup: "teen", emotion: "playful", bio: "Chaos gremlin.", color: "#123456", enabled: true },
+  ] }));
+  const agentsDir = await mkdtemp(join(tmpdir(), "madchamber-agents2-"));
+  const prev = process.env.MADCHAMBER_AGENTS_DIR;
+  process.env.MADCHAMBER_AGENTS_DIR = agentsDir;
+  try {
+    const tool = registered().find((t) => t.name === "madchamber_install_agent");
+    await tool.execute({ directory: dir }, {});
+    const zeta = await readFile(join(agentsDir, "zeta.md"), "utf8");
+    assert.match(zeta, /Pronouns ze\/zir/);
+    assert.match(zeta, /Chaos gremlin/);
+    const amelia = await readFile(join(agentsDir, "amelia.md"), "utf8");
+    assert.match(amelia, /hidden: true/);
+  } finally {
+    if (prev === undefined) delete process.env.MADCHAMBER_AGENTS_DIR; else process.env.MADCHAMBER_AGENTS_DIR = prev;
+  }
+});
+
+test("madchamber_run skips disabled agent steps without stopping", async () => {
+  const dir = await fixture();
+  await writeFile(join(dir, "_bmad-output/madchamber-agents.json"), JSON.stringify({ agents: [{ id: "amelia", enabled: false }] }));
+  const tool = registered().find((t) => t.name === "madchamber_run");
+  const { content } = await tool.execute({ goal: "Build a billing platform with subscriptions", lane: "full", mode: "prompts", directory: dir }, {});
+  assert.match(content, /\[build\].*skipped \(amelia is off\)/);
+  assert.match(content, /\[review\].*skipped \(amelia is off\)/);
+  assert.match(content, /\[plan\]/);
+});

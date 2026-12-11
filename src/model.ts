@@ -34,6 +34,46 @@ export const STAGES: { id: Stage; label: string; hint: string }[] = [
   { id: "done", label: "Done", hint: "Completed stories and retrospectives" },
 ];
 
+
+export type PersonaDef = {
+  id: string;
+  name: string;
+  role: string;
+  skill: string;
+  pronouns: string;
+  ageGroup: string;
+  emotion: string;
+  color: string;
+  bio: string;
+  enabled: boolean;
+  avatar?: string;
+  custom?: boolean;
+};
+
+/** Built-in BMAD personas shown as panel chips and installed as OpenCode agents. */
+export const PERSONA_DEFS: PersonaDef[] = [
+  { id: "madchamber", name: "bmad", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
+  { id: "mary", name: "Mary", role: "Analyst", skill: "bmad-agent-analyst", pronouns: "she/her", ageGroup: "adult", emotion: "curious", color: "#2563EB", bio: "Analyst. Briefs, research, discovery.", enabled: true },
+  { id: "john", name: "John", role: "PM", skill: "bmad-agent-pm", pronouns: "he/him", ageGroup: "adult", emotion: "stern", color: "#0F766E", bio: "Product manager. PRD and acceptance criteria.", enabled: true },
+  { id: "sally", name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer", pronouns: "she/her", ageGroup: "young-adult", emotion: "cheerful", color: "#DB2777", bio: "UX designer. Flows, screens, interaction.", enabled: true },
+  { id: "winston", name: "Winston", role: "Architect", skill: "bmad-agent-architect", pronouns: "he/him", ageGroup: "senior", emotion: "calm", color: "#475569", bio: "Architect. Modules, seams, data, failure modes.", enabled: true },
+  { id: "sofia", name: "Sofia", role: "PO", skill: "bmad-agent-po", pronouns: "she/her", ageGroup: "adult", emotion: "focused", color: "#D97706", bio: "Product owner. Epics, story slicing, sprint status.", enabled: true },
+  { id: "amelia", name: "Amelia", role: "Dev", skill: "bmad-agent-dev", pronouns: "they/them", ageGroup: "young-adult", emotion: "determined", color: "#16A34A", bio: "Developer. Builds stories and verifies them.", enabled: true },
+];
+
+export const PRONOUN_GROUPS = ["he/him", "she/her", "they/them", "ze/zir", "it/its", "we/us"] as const;
+export const AGE_GROUPS = ["child", "teen", "young-adult", "adult", "middle-aged", "senior"] as const;
+export const EMOTIONS = ["calm", "cheerful", "stern", "playful", "focused", "warm", "blunt", "curious", "determined"] as const;
+
+/** Deterministic pool avatar path for a persona (hash of id within its group). */
+export function poolAvatarFor(id: string, pronouns: string, ageGroup: string, groupSizes: Record<string, number>): string {
+  const dir = pronouns.replace("/", "-");
+  const n = Math.max(1, groupSizes[`${dir}/${ageGroup}`] ?? 6);
+  let h = 0;
+  for (const ch of id) h = ((h * 33) + ch.charCodeAt(0)) >>> 0;
+  return `assets/avatars/pool/${dir}/${ageGroup}-${String((h % n) + 1).padStart(3, "0")}.svg`;
+}
+
 export const AGENTS = [
   { name: "bmad", role: "Chief of Staff — setup, help, what next", skill: "bmad" },
   { name: "Mary", role: "Analyst — briefs, research", skill: "bmad-agent-analyst" },

@@ -1,0 +1,336 @@
+{
+ "he-him": {
+  "adult": [
+   "assets/avatars/pool/he-him/adult-001.svg",
+   "assets/avatars/pool/he-him/adult-002.svg",
+   "assets/avatars/pool/he-him/adult-003.svg",
+   "assets/avatars/pool/he-him/adult-004.svg",
+   "assets/avatars/pool/he-him/adult-005.svg",
+   "assets/avatars/pool/he-him/adult-006.svg",
+   "assets/avatars/pool/he-him/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/he-him/child-001.svg",
+   "assets/avatars/pool/he-him/child-002.svg",
+   "assets/avatars/pool/he-him/child-003.svg",
+   "assets/avatars/pool/he-him/child-004.svg",
+   "assets/avatars/pool/he-him/child-005.svg",
+   "assets/avatars/pool/he-him/child-006.svg",
+   "assets/avatars/pool/he-him/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/he-him/middle-aged-001.svg",
+   "assets/avatars/pool/he-him/middle-aged-002.svg",
+   "assets/avatars/pool/he-him/middle-aged-003.svg",
+   "assets/avatars/pool/he-him/middle-aged-004.svg",
+   "assets/avatars/pool/he-him/middle-aged-005.svg",
+   "assets/avatars/pool/he-him/middle-aged-006.svg",
+   "assets/avatars/pool/he-him/middle-aged-007.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/he-him/senior-001.svg",
+   "assets/avatars/pool/he-him/senior-002.svg",
+   "assets/avatars/pool/he-him/senior-003.svg",
+   "assets/avatars/pool/he-him/senior-004.svg",
+   "assets/avatars/pool/he-him/senior-005.svg",
+   "assets/avatars/pool/he-him/senior-006.svg",
+   "assets/avatars/pool/he-him/senior-007.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/he-him/teen-001.svg",
+   "assets/avatars/pool/he-him/teen-002.svg",
+   "assets/avatars/pool/he-him/teen-003.svg",
+   "assets/avatars/pool/he-him/teen-004.svg",
+   "assets/avatars/pool/he-him/teen-005.svg",
+   "assets/avatars/pool/he-him/teen-006.svg",
+   "assets/avatars/pool/he-him/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/he-him/young-adult-001.svg",
+   "assets/avatars/pool/he-him/young-adult-002.svg",
+   "assets/avatars/pool/he-him/young-adult-003.svg",
+   "assets/avatars/pool/he-him/young-adult-004.svg",
+   "assets/avatars/pool/he-him/young-adult-005.svg",
+   "assets/avatars/pool/he-him/young-adult-006.svg",
+   "assets/avatars/pool/he-him/young-adult-007.svg"
+  ]
+ },
+ "it-its": {
+  "adult": [
+   "assets/avatars/pool/it-its/adult-001.svg",
+   "assets/avatars/pool/it-its/adult-002.svg",
+   "assets/avatars/pool/it-its/adult-003.svg",
+   "assets/avatars/pool/it-its/adult-004.svg",
+   "assets/avatars/pool/it-its/adult-005.svg",
+   "assets/avatars/pool/it-its/adult-006.svg",
+   "assets/avatars/pool/it-its/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/it-its/child-001.svg",
+   "assets/avatars/pool/it-its/child-002.svg",
+   "assets/avatars/pool/it-its/child-003.svg",
+   "assets/avatars/pool/it-its/child-004.svg",
+   "assets/avatars/pool/it-its/child-005.svg",
+   "assets/avatars/pool/it-its/child-006.svg",
+   "assets/avatars/pool/it-its/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/it-its/middle-aged-001.svg",
+   "assets/avatars/pool/it-its/middle-aged-002.svg",
+   "assets/avatars/pool/it-its/middle-aged-003.svg",
+   "assets/avatars/pool/it-its/middle-aged-004.svg",
+   "assets/avatars/pool/it-its/middle-aged-005.svg",
+   "assets/avatars/pool/it-its/middle-aged-006.svg",
+   "assets/avatars/pool/it-its/middle-aged-007.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/it-its/senior-001.svg",
+   "assets/avatars/pool/it-its/senior-002.svg",
+   "assets/avatars/pool/it-its/senior-003.svg",
+   "assets/avatars/pool/it-its/senior-004.svg",
+   "assets/avatars/pool/it-its/senior-005.svg",
+   "assets/avatars/pool/it-its/senior-006.svg",
+   "assets/avatars/pool/it-its/senior-007.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/it-its/teen-001.svg",
+   "assets/avatars/pool/it-its/teen-002.svg",
+   "assets/avatars/pool/it-its/teen-003.svg",
+   "assets/avatars/pool/it-its/teen-004.svg",
+   "assets/avatars/pool/it-its/teen-005.svg",
+   "assets/avatars/pool/it-its/teen-006.svg",
+   "assets/avatars/pool/it-its/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/it-its/young-adult-001.svg",
+   "assets/avatars/pool/it-its/young-adult-002.svg",
+   "assets/avatars/pool/it-its/young-adult-003.svg",
+   "assets/avatars/pool/it-its/young-adult-004.svg",
+   "assets/avatars/pool/it-its/young-adult-005.svg",
+   "assets/avatars/pool/it-its/young-adult-006.svg",
+   "assets/avatars/pool/it-its/young-adult-007.svg"
+  ]
+ },
+ "she-her": {
+  "adult": [
+   "assets/avatars/pool/she-her/adult-001.svg",
+   "assets/avatars/pool/she-her/adult-002.svg",
+   "assets/avatars/pool/she-her/adult-003.svg",
+   "assets/avatars/pool/she-her/adult-004.svg",
+   "assets/avatars/pool/she-her/adult-005.svg",
+   "assets/avatars/pool/she-her/adult-006.svg",
+   "assets/avatars/pool/she-her/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/she-her/child-001.svg",
+   "assets/avatars/pool/she-her/child-002.svg",
+   "assets/avatars/pool/she-her/child-003.svg",
+   "assets/avatars/pool/she-her/child-004.svg",
+   "assets/avatars/pool/she-her/child-005.svg",
+   "assets/avatars/pool/she-her/child-006.svg",
+   "assets/avatars/pool/she-her/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/she-her/middle-aged-001.svg",
+   "assets/avatars/pool/she-her/middle-aged-002.svg",
+   "assets/avatars/pool/she-her/middle-aged-003.svg",
+   "assets/avatars/pool/she-her/middle-aged-004.svg",
+   "assets/avatars/pool/she-her/middle-aged-005.svg",
+   "assets/avatars/pool/she-her/middle-aged-006.svg",
+   "assets/avatars/pool/she-her/middle-aged-007.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/she-her/senior-001.svg",
+   "assets/avatars/pool/she-her/senior-002.svg",
+   "assets/avatars/pool/she-her/senior-003.svg",
+   "assets/avatars/pool/she-her/senior-004.svg",
+   "assets/avatars/pool/she-her/senior-005.svg",
+   "assets/avatars/pool/she-her/senior-006.svg",
+   "assets/avatars/pool/she-her/senior-007.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/she-her/teen-001.svg",
+   "assets/avatars/pool/she-her/teen-002.svg",
+   "assets/avatars/pool/she-her/teen-003.svg",
+   "assets/avatars/pool/she-her/teen-004.svg",
+   "assets/avatars/pool/she-her/teen-005.svg",
+   "assets/avatars/pool/she-her/teen-006.svg",
+   "assets/avatars/pool/she-her/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/she-her/young-adult-001.svg",
+   "assets/avatars/pool/she-her/young-adult-002.svg",
+   "assets/avatars/pool/she-her/young-adult-003.svg",
+   "assets/avatars/pool/she-her/young-adult-004.svg",
+   "assets/avatars/pool/she-her/young-adult-005.svg",
+   "assets/avatars/pool/she-her/young-adult-006.svg",
+   "assets/avatars/pool/she-her/young-adult-007.svg"
+  ]
+ },
+ "they-them": {
+  "adult": [
+   "assets/avatars/pool/they-them/adult-001.svg",
+   "assets/avatars/pool/they-them/adult-002.svg",
+   "assets/avatars/pool/they-them/adult-003.svg",
+   "assets/avatars/pool/they-them/adult-004.svg",
+   "assets/avatars/pool/they-them/adult-005.svg",
+   "assets/avatars/pool/they-them/adult-006.svg",
+   "assets/avatars/pool/they-them/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/they-them/child-001.svg",
+   "assets/avatars/pool/they-them/child-002.svg",
+   "assets/avatars/pool/they-them/child-003.svg",
+   "assets/avatars/pool/they-them/child-004.svg",
+   "assets/avatars/pool/they-them/child-005.svg",
+   "assets/avatars/pool/they-them/child-006.svg",
+   "assets/avatars/pool/they-them/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/they-them/middle-aged-001.svg",
+   "assets/avatars/pool/they-them/middle-aged-002.svg",
+   "assets/avatars/pool/they-them/middle-aged-003.svg",
+   "assets/avatars/pool/they-them/middle-aged-004.svg",
+   "assets/avatars/pool/they-them/middle-aged-005.svg",
+   "assets/avatars/pool/they-them/middle-aged-006.svg",
+   "assets/avatars/pool/they-them/middle-aged-007.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/they-them/senior-001.svg",
+   "assets/avatars/pool/they-them/senior-002.svg",
+   "assets/avatars/pool/they-them/senior-003.svg",
+   "assets/avatars/pool/they-them/senior-004.svg",
+   "assets/avatars/pool/they-them/senior-005.svg",
+   "assets/avatars/pool/they-them/senior-006.svg",
+   "assets/avatars/pool/they-them/senior-007.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/they-them/teen-001.svg",
+   "assets/avatars/pool/they-them/teen-002.svg",
+   "assets/avatars/pool/they-them/teen-003.svg",
+   "assets/avatars/pool/they-them/teen-004.svg",
+   "assets/avatars/pool/they-them/teen-005.svg",
+   "assets/avatars/pool/they-them/teen-006.svg",
+   "assets/avatars/pool/they-them/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/they-them/young-adult-001.svg",
+   "assets/avatars/pool/they-them/young-adult-002.svg",
+   "assets/avatars/pool/they-them/young-adult-003.svg",
+   "assets/avatars/pool/they-them/young-adult-004.svg",
+   "assets/avatars/pool/they-them/young-adult-005.svg",
+   "assets/avatars/pool/they-them/young-adult-006.svg",
+   "assets/avatars/pool/they-them/young-adult-007.svg"
+  ]
+ },
+ "we-us": {
+  "adult": [
+   "assets/avatars/pool/we-us/adult-001.svg",
+   "assets/avatars/pool/we-us/adult-002.svg",
+   "assets/avatars/pool/we-us/adult-003.svg",
+   "assets/avatars/pool/we-us/adult-004.svg",
+   "assets/avatars/pool/we-us/adult-005.svg",
+   "assets/avatars/pool/we-us/adult-006.svg",
+   "assets/avatars/pool/we-us/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/we-us/child-001.svg",
+   "assets/avatars/pool/we-us/child-002.svg",
+   "assets/avatars/pool/we-us/child-003.svg",
+   "assets/avatars/pool/we-us/child-004.svg",
+   "assets/avatars/pool/we-us/child-005.svg",
+   "assets/avatars/pool/we-us/child-006.svg",
+   "assets/avatars/pool/we-us/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/we-us/middle-aged-001.svg",
+   "assets/avatars/pool/we-us/middle-aged-002.svg",
+   "assets/avatars/pool/we-us/middle-aged-003.svg",
+   "assets/avatars/pool/we-us/middle-aged-004.svg",
+   "assets/avatars/pool/we-us/middle-aged-005.svg",
+   "assets/avatars/pool/we-us/middle-aged-006.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/we-us/senior-001.svg",
+   "assets/avatars/pool/we-us/senior-002.svg",
+   "assets/avatars/pool/we-us/senior-003.svg",
+   "assets/avatars/pool/we-us/senior-004.svg",
+   "assets/avatars/pool/we-us/senior-005.svg",
+   "assets/avatars/pool/we-us/senior-006.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/we-us/teen-001.svg",
+   "assets/avatars/pool/we-us/teen-002.svg",
+   "assets/avatars/pool/we-us/teen-003.svg",
+   "assets/avatars/pool/we-us/teen-004.svg",
+   "assets/avatars/pool/we-us/teen-005.svg",
+   "assets/avatars/pool/we-us/teen-006.svg",
+   "assets/avatars/pool/we-us/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/we-us/young-adult-001.svg",
+   "assets/avatars/pool/we-us/young-adult-002.svg",
+   "assets/avatars/pool/we-us/young-adult-003.svg",
+   "assets/avatars/pool/we-us/young-adult-004.svg",
+   "assets/avatars/pool/we-us/young-adult-005.svg",
+   "assets/avatars/pool/we-us/young-adult-006.svg",
+   "assets/avatars/pool/we-us/young-adult-007.svg"
+  ]
+ },
+ "ze-zir": {
+  "adult": [
+   "assets/avatars/pool/ze-zir/adult-001.svg",
+   "assets/avatars/pool/ze-zir/adult-002.svg",
+   "assets/avatars/pool/ze-zir/adult-003.svg",
+   "assets/avatars/pool/ze-zir/adult-004.svg",
+   "assets/avatars/pool/ze-zir/adult-005.svg",
+   "assets/avatars/pool/ze-zir/adult-006.svg",
+   "assets/avatars/pool/ze-zir/adult-007.svg"
+  ],
+  "child": [
+   "assets/avatars/pool/ze-zir/child-001.svg",
+   "assets/avatars/pool/ze-zir/child-002.svg",
+   "assets/avatars/pool/ze-zir/child-003.svg",
+   "assets/avatars/pool/ze-zir/child-004.svg",
+   "assets/avatars/pool/ze-zir/child-005.svg",
+   "assets/avatars/pool/ze-zir/child-006.svg",
+   "assets/avatars/pool/ze-zir/child-007.svg"
+  ],
+  "middle-aged": [
+   "assets/avatars/pool/ze-zir/middle-aged-001.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-002.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-003.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-004.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-005.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-006.svg",
+   "assets/avatars/pool/ze-zir/middle-aged-007.svg"
+  ],
+  "senior": [
+   "assets/avatars/pool/ze-zir/senior-001.svg",
+   "assets/avatars/pool/ze-zir/senior-002.svg",
+   "assets/avatars/pool/ze-zir/senior-003.svg",
+   "assets/avatars/pool/ze-zir/senior-004.svg",
+   "assets/avatars/pool/ze-zir/senior-005.svg",
+   "assets/avatars/pool/ze-zir/senior-006.svg",
+   "assets/avatars/pool/ze-zir/senior-007.svg"
+  ],
+  "teen": [
+   "assets/avatars/pool/ze-zir/teen-001.svg",
+   "assets/avatars/pool/ze-zir/teen-002.svg",
+   "assets/avatars/pool/ze-zir/teen-003.svg",
+   "assets/avatars/pool/ze-zir/teen-004.svg",
+   "assets/avatars/pool/ze-zir/teen-005.svg",
+   "assets/avatars/pool/ze-zir/teen-006.svg",
+   "assets/avatars/pool/ze-zir/teen-007.svg"
+  ],
+  "young-adult": [
+   "assets/avatars/pool/ze-zir/young-adult-001.svg",
+   "assets/avatars/pool/ze-zir/young-adult-002.svg",
+   "assets/avatars/pool/ze-zir/young-adult-003.svg",
+   "assets/avatars/pool/ze-zir/young-adult-004.svg",
+   "assets/avatars/pool/ze-zir/young-adult-005.svg",
+   "assets/avatars/pool/ze-zir/young-adult-006.svg",
+   "assets/avatars/pool/ze-zir/young-adult-007.svg"
+  ]
+ }
+}

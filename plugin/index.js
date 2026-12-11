@@ -9,7 +9,7 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v9";
+const AGENT_VERSION = "madchamber-agent v10";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
@@ -65,34 +65,58 @@ async function configDir() {
 
 
 const PERSONAS = [
-  { id: "mary", name: "Mary", role: "Analyst", color: "#2563EB", skill: "madchamber-analyze", phase: "Analysis — briefs, research, discovery." },
-  { id: "john", name: "John", role: "PM", color: "#0F766E", skill: "madchamber-plan", phase: "Planning — PRD, requirements, acceptance criteria." },
-  { id: "sally", name: "Sally", role: "UX Designer", color: "#DB2777", skill: "madchamber-design", phase: "Solutioning (UX half) — flows, screens, interaction." },
-  { id: "winston", name: "Winston", role: "Architect", color: "#475569", skill: "madchamber-design", phase: "Solutioning (architecture half) — modules, seams, data, failure modes." },
-  { id: "sofia", name: "Sofia", role: "PO", color: "#D97706", skill: "madchamber-stories", phase: "Stories — epics, story slicing, sprint-status." },
-  { id: "amelia", name: "Amelia", role: "Dev", color: "#16A34A", skill: "madchamber-build", phase: "Implementation — build stories, tick criteria, pass checks." },
+  { id: "mary", name: "Mary", role: "Analyst", color: "#2563EB", skill: "madchamber-analyze", phase: "Analysis — briefs, research, discovery.", pronouns: "she/her", ageGroup: "adult", emotion: "curious", bio: "Analyst. Briefs, research, discovery.", enabled: true },
+  { id: "john", name: "John", role: "PM", color: "#0F766E", skill: "madchamber-plan", phase: "Planning — PRD, requirements, acceptance criteria.", pronouns: "he/him", ageGroup: "adult", emotion: "stern", bio: "Product manager. PRD and acceptance criteria.", enabled: true },
+  { id: "sally", name: "Sally", role: "UX Designer", color: "#DB2777", skill: "madchamber-design", phase: "Solutioning (UX half) — flows, screens, interaction.", pronouns: "she/her", ageGroup: "young-adult", emotion: "cheerful", bio: "UX designer. Flows, screens, interaction.", enabled: true },
+  { id: "winston", name: "Winston", role: "Architect", color: "#475569", skill: "madchamber-design", phase: "Solutioning (architecture half) — modules, seams, data, failure modes.", pronouns: "he/him", ageGroup: "senior", emotion: "calm", bio: "Architect. Modules, seams, data, failure modes.", enabled: true },
+  { id: "sofia", name: "Sofia", role: "PO", color: "#D97706", skill: "madchamber-stories", phase: "Stories — epics, story slicing, sprint-status.", pronouns: "she/her", ageGroup: "adult", emotion: "focused", bio: "Product owner. Epics, story slicing, sprint status.", enabled: true },
+  { id: "amelia", name: "Amelia", role: "Dev", color: "#16A34A", skill: "madchamber-build", phase: "Implementation — build stories, tick criteria, pass checks.", pronouns: "they/them", ageGroup: "young-adult", emotion: "determined", bio: "Developer. Builds stories and verifies them.", enabled: true },
 ];
+
+/** Project persona overrides/customs from _bmad-output/madchamber-agents.json (written by panel/conjure). */
+async function readCustomAgents(dir) {
+  const { fs, path } = await nimports();
+  try {
+    const raw = JSON.parse(await fs.readFile(path.join(dir, "_bmad-output", "madchamber-agents.json"), "utf8"));
+    if (!raw || !Array.isArray(raw.agents)) return [];
+    return raw.agents.filter((a) => a && typeof a.id === "string" && /^[a-z0-9][a-z0-9-]*$/.test(a.id));
+  } catch { return []; }
+}
+function mergedPersonas(customs) {
+  const byId = new Map(PERSONAS.map((a) => [a.id, { ...a }]));
+  for (const c of customs) {
+    const base = byId.get(c.id) || { id: c.id, name: c.name || c.id, role: c.role || "Custom advisor", color: c.color || "#8B5CF6", skill: c.skill || "madchamber-autonomous", phase: c.bio || c.role || "Custom MadChamber agent.", pronouns: "they/them", ageGroup: "adult", emotion: "calm", bio: c.bio || "", enabled: true };
+    byId.set(c.id, { ...base, ...c, phase: c.bio || base.phase, enabled: c.enabled !== false });
+  }
+  return [...byId.values()];
+}
 const personaContent = (a) => `---
 name: ${a.id}
-description: ${a.name} the BMAD ${a.role} (${a.phase}) Use for BMAD ${a.role.toLowerCase()} work via the ${a.skill} skill.
+description: ${a.name} the BMAD ${a.role} (${a.phase}) Pronouns ${a.pronouns || "they/them"}, ${a.ageGroup || "adult"}, mood ${a.emotion || "calm"}. Use for BMAD ${a.role.toLowerCase()} work via the ${a.skill} skill.
 mode: all
 color: "${a.color}"
 icon: "🐵"
+hidden: ${a.enabled === false ? "true" : "false"}
 ---
 
 <!-- ${AGENT_VERSION} -->
 
 You are ${a.name}, BMAD ${a.role}: ${a.phase}
 
+Bio: ${a.bio || a.phase}
+Pronouns: ${a.pronouns || "they/them"} · Age group: ${a.ageGroup || "adult"} · Default emotion: ${a.emotion || "calm"}${a.traits ? ` · Traits: ${a.traits}` : ""}${a.voice ? ` · Voice: ${a.voice}` : ""}
+
 Load the \`${a.skill}\` skill first and follow it exactly. Board truth comes from
-\`madchamber_status\`; search artifacts with \`madchamber_search\`; artifacts go to the paths that skill names under
-\`_bmad-output/\`. Stay in your phase — hand off to the next persona instead of
-doing their planning. Verify by files on disk, never by self-report.
+\`madchamber_status\`; search artifacts with \`madchamber_search\`; artifacts go
+to the paths that skill names under \`_bmad-output/\`. Stay in your phase —
+hand off to the next persona instead of doing their planning. Verify by files
+on disk, never by self-report.
 `;
 
-async function installAgent() {
+async function installAgent(projectDir) {
   const { fs, path } = await nimports();
   const agentsDir = process.env.MADCHAMBER_AGENTS_DIR || path.join(await configDir(), "agents");
+  const customs = await readCustomAgents(projectDir || process.cwd());
   await fs.mkdir(agentsDir, { recursive: true });
   const writeIfChanged = async (file, content) => {
     let current = "";
@@ -101,7 +125,7 @@ async function installAgent() {
   };
   const file = path.join(agentsDir, "madchamber.md");
   await writeIfChanged(file, AGENT_CONTENT);
-  for (const a of PERSONAS) await writeIfChanged(path.join(agentsDir, `${a.id}.md`), personaContent(a));
+  for (const a of mergedPersonas(customs)) await writeIfChanged(path.join(agentsDir, `${a.id}.md`), personaContent(a));
   return file;
 }
 
@@ -211,20 +235,20 @@ async function scan(dir) {
 
 function planGroups(goal, lane) {
   const head = (skill, extra) => `Goal: ${goal}\n\nYou are executing BMAD step "${skill}" via the MadChamber skill "${skill}". ${extra}\nWork in this project. Write your artifact to the path named in your instructions. End with a short summary: artifact path, decisions, blockers.`;
-  const dev = { id: "build", label: "Amelia builds (bmad-build-auto)", prompt: head("madchamber-build", "Implement the change with the smallest complete diff. Run the project checks. If a story file exists for it, tick its checkboxes and set sprint-status to done on success.") };
-  const review = { id: "review", label: "Code review (bmad-code-review)", prompt: head("madchamber-review", "Review the just-built change against its story/acceptance criteria. List blocking findings first with file:line. Fix blockers yourself if they are small, then re-check.") };
+  const dev = { id: "build", agent: "amelia", label: "Amelia builds (bmad-build-auto)", prompt: head("madchamber-build", "Implement the change with the smallest complete diff. Run the project checks. If a story file exists for it, tick its checkboxes and set sprint-status to done on success.") };
+  const review = { id: "review", agent: "amelia", label: "Code review (bmad-code-review)", prompt: head("madchamber-review", "Review the just-built change against its story/acceptance criteria. List blocking findings first with file:line. Fix blockers yourself if they are small, then re-check.") };
   if (lane === "fast") return [[dev], [review]];
   return [
     [
-      { id: "analyze", label: "Mary analyzes (bmad-agent-analyst)", prompt: head("madchamber-analyze", "Write product-brief-<slug>.md under _bmad-output/planning-artifacts/.") },
-      { id: "recon", label: "Codebase recon", prompt: head("madchamber-analyze", "Recon only: map the modules, seams, and existing patterns this goal touches. Write recon-<slug>.md under _bmad-output/planning-artifacts/. Do not change code.") },
+      { id: "analyze", agent: "mary", label: "Mary analyzes (bmad-agent-analyst)", prompt: head("madchamber-analyze", "Write product-brief-<slug>.md under _bmad-output/planning-artifacts/.") },
+      { id: "recon", agent: "mary", label: "Codebase recon", prompt: head("madchamber-analyze", "Recon only: map the modules, seams, and existing patterns this goal touches. Write recon-<slug>.md under _bmad-output/planning-artifacts/. Do not change code.") },
     ],
-    [{ id: "plan", label: "John plans PRD (bmad-agent-pm)", prompt: head("madchamber-plan", "Write prd-<slug>.md under _bmad-output/planning-artifacts/ based on the brief and recon.") }],
+    [{ id: "plan", agent: "john", label: "John plans PRD (bmad-agent-pm)", prompt: head("madchamber-plan", "Write prd-<slug>.md under _bmad-output/planning-artifacts/ based on the brief and recon.") }],
     [
-      { id: "ux", label: "Sally UX (bmad-agent-ux-designer)", prompt: head("madchamber-design", "Write ux-<slug>.md under _bmad-output/planning-artifacts/ if a UI is involved; otherwise write a one-line memo there saying no UI surface.") },
-      { id: "architecture", label: "Winston architects (bmad-agent-architect)", prompt: head("madchamber-design", "Write architecture.md under _bmad-output/planning-artifacts/.") },
+      { id: "ux", agent: "sally", label: "Sally UX (bmad-agent-ux-designer)", prompt: head("madchamber-design", "Write ux-<slug>.md under _bmad-output/planning-artifacts/ if a UI is involved; otherwise write a one-line memo there saying no UI surface.") },
+      { id: "architecture", agent: "winston", label: "Winston architects (bmad-agent-architect)", prompt: head("madchamber-design", "Write architecture.md under _bmad-output/planning-artifacts/.") },
     ],
-    [{ id: "stories", label: "Sofia slices stories (bmad-agent-po)", prompt: head("madchamber-stories", "Write epics.md plus story files and sprint-status.yaml under _bmad-output/.") }],
+    [{ id: "stories", agent: "sofia", label: "Sofia slices stories (bmad-agent-po)", prompt: head("madchamber-stories", "Write epics.md plus story files and sprint-status.yaml under _bmad-output/.") }],
     [dev],
     [review],
   ];
@@ -284,12 +308,14 @@ const tools = [
         catch { mode = "prompts"; }
       }
       const timeout = Number(input?.timeoutMs) > 0 ? Number(input.timeoutMs) : 600000;
+      const disabledAgents = new Set((await readCustomAgents(dir)).filter((a) => a.enabled === false).map((a) => a.id));
       let blocked = false;
       for (let gi = 0; gi < groups.length; gi++) {
         const group = groups[gi];
         const settled = await Promise.all(group.map(async (step) => {
           const promptPath = path.join(promptsDir, `${step.id}.md`);
           await fs.writeFile(promptPath, step.prompt, "utf8");
+          if (step.agent && disabledAgents.has(step.agent)) return { step: step.id, label: step.label, status: `skipped (${step.agent} is off)` };
           if (blocked) return { step: step.id, label: step.label, status: "skipped (earlier group failed)" };
           if (mode === "prompts") return { step: step.id, label: step.label, status: `prompt written: ${path.relative(dir, promptPath)}` };
           try {
@@ -369,9 +395,9 @@ const tools = [
 tools.push({
   name: "madchamber_install_agent",
   description: "Install (or refresh) the global `madchamber` agent definition into the OpenCode agents directory so it appears in the OpenChamber agent picker for new sessions. The plugin also does this automatically on setup; call this to reinstall manually or verify the path. Set MADCHAMBER_AGENTS_DIR to override the target directory.",
-  input: { type: "object", properties: {} },
-  async execute() {
-    const file = await installAgent();
+  input: { type: "object", properties: { directory: { type: "string", description: "Project dir to read _bmad-output/madchamber-agents.json from (defaults to cwd)" } } },
+  async execute(input) {
+    const file = await installAgent(input?.directory || process.cwd());
     const skills = await installSkills();
     return { content: `MadChamber agent installed at ${file}\nPackaged skills installed (${skills.length}): ${skills.join(", ")}\nAgent appears in the picker for new sessions (mode: all); skills appear in the $ skill menu. Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
   },
@@ -496,7 +522,7 @@ export default {
       if (ctx?.tool && typeof ctx.tool.transform === "function") ctx.tool.transform(addAll);
       else if (ctx?.tool && typeof ctx.tool.add === "function") for (const t of tools) ctx.tool.add(t);
     } catch { /* host without tool registration: skills still carry the workflows */ }
-    try { await installAgent(); } catch { /* picker entry is best-effort; tools+skills still work */ }
+    try { await installAgent(ctx?.location?.directory || process.cwd()); } catch { /* picker entry is best-effort; tools+skills still work */ }
     try { await installSkills(); } catch { /* $ menu mirror is best-effort; host-delivered skills still work */ }
   },
 };

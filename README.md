@@ -49,11 +49,22 @@ that install inside OpenChamber with the extension (see below).
   agents; autonomous runs append to `_bmad-output/madchamber-memory.md`,
   surfaced in the panel. No vector store — BMAD files on disk are the memory.
 - **DiceBear avatars + JetBrains Mono** — agent chips wear CC0 Lorelei
-  DiceBear faces (chief wears the mad-monkey mark); code uses packaged
+  DiceBear faces (chief wears the mad-monkey mark); the extension icon is a
+  DiceBear-generated ape avatar (`assets/ape.svg`); code uses packaged
   JetBrains Mono unless your OpenChamber theme overrides `--oc-mono`.
-- **Pop out / minimize** — header **Pop out** opens the full-page surface;
-  **Minimize** collapses the panel to a glowing ape circle that pulses when
-  agents are active — click to restore.
+- **Pop out / minimize** — header expand icon opens a draggable mini-window
+  docked bottom-right (goal box, quick actions, minimize/close in its header);
+  minimize collapses it to a glowing ape circle that pulses while agents are
+  active — click to restore.
+- **Customizable agents + Conjure** — gear icon opens **Prompt settings** as a
+  breadcrumb page; **Customize…** opens the Agents page: rename personas, set
+  pronouns (he/him, she/her, they/them, ze/zir, it/its, we/us), age group,
+  emotion, bio, color, on/off toggle, reroll avatar, or add your own. The
+  **conjure** skill interviews you with the native question tool (10
+  questions), assigns an avatar from the packaged DiceBear pool
+  (`assets/avatars/pool/`, 250 CC0 avatars grouped by pronouns × age,
+  see `pool/index.json`), and installs the agent. Disabled agents are skipped
+  by `madchamber_run` and hidden from the picker — work continues with others.
 - **Packaged example** — projects with no BMAD artifacts yet show a dummy
   example board (banner-labeled) with a **Try example prompt** button and
   **Clear Example**; clearing is remembered per host storage.

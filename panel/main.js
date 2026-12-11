@@ -5906,15 +5906,25 @@ Please report this to https://github.com/markedjs/marked.`;
     { id: "implementation", label: "Implementation", hint: "Stories in flight" },
     { id: "done", label: "Done", hint: "Completed stories and retrospectives" }
   ];
-  var AGENTS = [
-    { name: "bmad", role: "Chief of Staff \u2014 setup, help, what next", skill: "bmad" },
-    { name: "Mary", role: "Analyst \u2014 briefs, research", skill: "bmad-agent-analyst" },
-    { name: "John", role: "PM \u2014 PRD", skill: "bmad-agent-pm" },
-    { name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer" },
-    { name: "Winston", role: "Architect", skill: "bmad-agent-architect" },
-    { name: "Sofia", role: "PO \u2014 epics and stories", skill: "bmad-agent-po" },
-    { name: "Amelia", role: "Dev \u2014 build and verify", skill: "bmad-agent-dev" }
+  var PERSONA_DEFS = [
+    { id: "madchamber", name: "bmad", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
+    { id: "mary", name: "Mary", role: "Analyst", skill: "bmad-agent-analyst", pronouns: "she/her", ageGroup: "adult", emotion: "curious", color: "#2563EB", bio: "Analyst. Briefs, research, discovery.", enabled: true },
+    { id: "john", name: "John", role: "PM", skill: "bmad-agent-pm", pronouns: "he/him", ageGroup: "adult", emotion: "stern", color: "#0F766E", bio: "Product manager. PRD and acceptance criteria.", enabled: true },
+    { id: "sally", name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer", pronouns: "she/her", ageGroup: "young-adult", emotion: "cheerful", color: "#DB2777", bio: "UX designer. Flows, screens, interaction.", enabled: true },
+    { id: "winston", name: "Winston", role: "Architect", skill: "bmad-agent-architect", pronouns: "he/him", ageGroup: "senior", emotion: "calm", color: "#475569", bio: "Architect. Modules, seams, data, failure modes.", enabled: true },
+    { id: "sofia", name: "Sofia", role: "PO", skill: "bmad-agent-po", pronouns: "she/her", ageGroup: "adult", emotion: "focused", color: "#D97706", bio: "Product owner. Epics, story slicing, sprint status.", enabled: true },
+    { id: "amelia", name: "Amelia", role: "Dev", skill: "bmad-agent-dev", pronouns: "they/them", ageGroup: "young-adult", emotion: "determined", color: "#16A34A", bio: "Developer. Builds stories and verifies them.", enabled: true }
   ];
+  var PRONOUN_GROUPS = ["he/him", "she/her", "they/them", "ze/zir", "it/its", "we/us"];
+  var AGE_GROUPS = ["child", "teen", "young-adult", "adult", "middle-aged", "senior"];
+  var EMOTIONS = ["calm", "cheerful", "stern", "playful", "focused", "warm", "blunt", "curious", "determined"];
+  function poolAvatarFor(id, pronouns, ageGroup, groupSizes) {
+    const dir = pronouns.replace("/", "-");
+    const n = Math.max(1, groupSizes[`${dir}/${ageGroup}`] ?? 6);
+    let h2 = 0;
+    for (const ch of id) h2 = h2 * 33 + ch.charCodeAt(0) >>> 0;
+    return `assets/avatars/pool/${dir}/${ageGroup}-${String(h2 % n + 1).padStart(3, "0")}.svg`;
+  }
   var WORKFLOWS = [
     {
       id: "annoyed",
@@ -6159,10 +6169,17 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.0.2";
+  var VERSION = "1.1.0";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
-  var HEART = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.5 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1 0.5)"/></svg>`;
+  var STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
+  var GLYPH = {
+    refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg>`,
+    expand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+    minus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`,
+    x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.62.29 1.04.9 1.11 1.55a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1.11H21a2 2 0 1 1 0 4h-.09c-.65.07-1.26.49-1.51 1z"/></svg>`
+  };
   var CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
   var MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
   var WORKFLOW_AGENT = {
@@ -6179,20 +6196,22 @@ Please report this to https://github.com/markedjs/marked.`;
   };
   var root = document.querySelector("#root");
   if (!root) throw new Error("Panel root is missing");
+  var rootEl = root;
   root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading\u2026</p></div>
-  <button id="stars" type="button" class="stars-btn" title="GitHub stars \u2014 open repo">${HEART}<span id="stars-count">\u2014</span></button>
-  <button id="refresh" type="button">Refresh</button>
-  <button id="popout" type="button" title="Open as full page">Pop out</button>
-  <button id="minimize" type="button" title="Minimize to ape circle">Minimize</button>
+  <button id="stars" type="button" class="stars-btn" title="GitHub stars \u2014 open repo">${STAR}<span id="stars-count">\u2014</span></button>
+  <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
+  <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
+  <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>
+  <button id="open-settings" type="button" class="icon-btn" title="Prompt settings">${GLYPH.gear}</button>
 </header>
-<section id="keypoints" class="keypoints" hidden>
+<section id="keypoints" class="keypoints main-view" hidden>
   <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>
   <ul id="keypoints-list"></ul>
 </section>
-<section class="fastlane">
+<section class="fastlane main-view">
   <label for="goal">What do you want to change?</label>
   <div class="row"><input id="goal" placeholder="e.g. Add password reset flow" />
   <button id="fast" type="button" class="primary">Fast Lane build</button></div>
@@ -6203,40 +6222,76 @@ Please report this to https://github.com/markedjs/marked.`;
     <button type="button" data-lane="review">Review after</button>
   </div>
   <ul id="lane-thread" class="lane-thread"></ul>
-  <details class="prefs">
-    <summary>Prompt settings</summary>
+</section>
+<section id="settings-page" class="page-view" hidden>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 BMAD</button><span class="muted">/</span><span>Prompt settings</span></nav>
+  <div class="prefs">
     <label><input type="checkbox" id="pref-goal" checked /> Include goal text</label>
     <label><input type="checkbox" id="pref-status" /> Include board status</label>
     <label><input type="checkbox" id="pref-path" /> Include file path (detail actions)</label>
     <input id="pref-custom" type="text" placeholder="Always add to prompts\u2026 e.g. Conventional Commits, pnpm only" />
-  </details>
+  </div>
 </section>
-<section id="memory" class="memory" hidden>
+<section id="agents-page" class="page-view" hidden>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 BMAD</button><span class="muted">/</span><span>Agents</span></nav>
+  <div class="row wrap">
+    <button id="conjure-btn" type="button" class="primary">Conjure agent\u2026</button>
+    <span class="muted small">10-question interview in chat, then avatar + agent installed for you.</span>
+  </div>
+  <div id="persona-list" class="persona-list"></div>
+  <form id="persona-add" class="persona-add">
+    <h3>Add agent manually</h3>
+    <div class="row wrap">
+      <input id="add-name" placeholder="Name e.g. Nova" required />
+      <select id="add-pronouns"></select>
+      <select id="add-age"></select>
+      <select id="add-emotion"></select>
+      <select id="add-skill"></select>
+      <button type="submit" class="primary">Add agent</button>
+    </div>
+  </form>
+</section>
+<section id="memory" class="memory main-view" hidden>
   <h2>Project memory</h2>
   <ul id="memory-list"></ul>
 </section>
-<section class="agents-block" aria-label="BMAD agents">
-  <h2>BMAD agents</h2>
+<section class="agents-block main-view" aria-label="BMAD agents">
+  <h2>BMAD agents <button type="button" class="linklike" id="open-agents">Customize\u2026</button></h2>
   <div id="agent-row" class="agent-row"></div>
 </section>
-<label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story\u2026" /></label>
-<section id="example-banner" class="example-banner" hidden>
+<label class="search main-view">Search artifacts <input id="q" type="search" placeholder="brief, prd, story\u2026" /></label>
+<section id="example-banner" class="example-banner main-view" hidden>
   <p><strong>Example project</strong> \u2014 packaged dummy BMAD data so you can see the board. Not your files.</p>
   <div class="row wrap">
     <button id="example-try" type="button" class="primary">Try example prompt</button>
     <button id="example-clear" type="button">Clear Example</button>
   </div>
 </section>
-<main id="board"></main>
-<section id="detail" hidden></section>
-<footer class="foot">
+<main id="board" class="main-view"></main>
+<section id="detail" class="main-view" hidden></section>
+<footer class="foot main-view">
   <span class="foot-monkey">${MONKEY}</span>
   <span>MadChamber v${VERSION}</span>
   <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
-<div id="mini" class="mini" hidden>
-  <button id="mini-btn" type="button" class="mini-btn" title="Restore MadChamber panel">${MONKEY}<span>MadChamber</span></button>
+<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
+<div id="miniwin" class="miniwin glass" hidden>
+  <div class="miniwin-head" id="miniwin-head">
+    <span class="miniwin-ape">${MONKEY}</span><strong>MadChamber</strong><span id="miniwin-status" class="muted small"></span>
+    <span class="miniwin-spacer"></span>
+    <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
+    <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>
+  </div>
+  <div class="miniwin-body">
+    <p id="miniwin-line" class="muted small">Board summary loads in panel.</p>
+    <div class="row"><input id="mini-goal" placeholder="What do you want to change?" /><button type="button" id="mini-send" class="primary">Send</button></div>
+    <div class="row wrap">
+      <button type="button" data-mini="annoyed">Just build it</button>
+      <button type="button" data-mini="plan">Plan first</button>
+      <button type="button" data-mini="review">Review</button>
+    </div>
+  </div>
 </div>`;
   var $2 = (sel) => root.querySelector(sel);
   var boardEl = $2("#board");
@@ -6251,6 +6306,27 @@ Please report this to https://github.com/markedjs/marked.`;
   var manualTags = /* @__PURE__ */ new Map();
   var undoStack = [];
   var prefs = { goal: true, status: false, path: true, custom: "" };
+  var personas = PERSONA_DEFS.map((x2) => ({ ...x2 }));
+  var POOL_SIZES = {};
+  for (const pr2 of PRONOUN_GROUPS) for (const age of AGE_GROUPS) POOL_SIZES[`${pr2.replace("/", "-")}/${age}`] = pr2 === "we/us" && (age === "middle-aged" || age === "senior") ? 6 : 7;
+  async function saveAgents() {
+    if (exampleActive) {
+      void host.toast({ kind: "info", message: "Example only \u2014 agent changes are not saved." });
+      return;
+    }
+    try {
+      await host.writeFile("_bmad-output/madchamber-agents.json", JSON.stringify({ agents: personas }, null, 2));
+    } catch {
+      void host.toast({ kind: "error", message: "Could not save agents file." });
+    }
+  }
+  function avatarHtml(persona) {
+    if (persona.avatar) {
+      const initial = (persona.name[0] ?? "?").toUpperCase();
+      return `<span class="avatar"><span class="avatar-initial">${initial}</span><img class="avatar-img" src="../${persona.avatar}" alt="" onerror="this.remove()" /></span>`;
+    }
+    return `<span class="avatar">${AVATARS[persona.skill] ?? MONKEY}</span>`;
+  }
   var escapeHtml = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var md = new ue({
     gfm: true,
@@ -6328,19 +6404,30 @@ ${prefs.custom.trim()}`;
     const row = $2("#agent-row");
     row.replaceChildren();
     const active2 = activeAgents();
-    for (const a of AGENTS) {
+    for (const persona of personas) {
       const chip = document.createElement("button");
       chip.type = "button";
-      chip.className = `agent-chip${active2.has(a.skill) ? " active" : ""}`;
-      chip.title = `${a.role} (${a.skill}) \u2014 click to draft its workflow`;
-      chip.innerHTML = `<span class="avatar">${AVATARS[a.skill] ?? MONKEY}</span>`;
-      chip.append(el2("span", "agent-name", a.name));
-      const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
-      const wf = WORKFLOWS.find((w) => w.id === wfId);
-      chip.addEventListener("click", () => void draft(wf?.prompt ?? "", a.skill));
+      const isActive = persona.enabled && active2.has(persona.skill);
+      chip.className = `agent-chip${isActive ? " active" : ""}${persona.enabled ? "" : " disabled"}`;
+      chip.title = persona.enabled ? `${persona.name} \u2014 ${persona.role} (${persona.skill}) \xB7 ${persona.pronouns} \xB7 click to draft its workflow` : `${persona.name} is off \u2014 click to draft with the bmad chief instead`;
+      chip.innerHTML = avatarHtml(persona);
+      chip.append(el2("span", "agent-name", persona.name));
+      chip.addEventListener("click", () => {
+        if (!persona.enabled) {
+          void host.toast({ kind: "info", message: `${persona.name} is off \u2014 drafting with bmad chief instead.` });
+          const wf2 = WORKFLOWS.find((w) => w.id === "fast-lane");
+          void draft(wf2.prompt, "bmad");
+          return;
+        }
+        const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
+        const wf = WORKFLOWS.find((w) => w.id === wfId);
+        void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).
+
+`, persona.skill);
+      });
       row.append(chip);
     }
-    $2("#mini-btn").classList.toggle("glow", active2.size > 0);
+    $2("#mini-btn").classList.toggle("glow", [...active2].some((sk) => personas.some((x2) => x2.skill === sk && x2.enabled)));
   }
   function fingerprint(list) {
     let h2 = 0;
@@ -6714,6 +6801,19 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
       hasBmad = true;
     } catch {
     }
+    personas = PERSONA_DEFS.map((x2) => ({ ...x2 }));
+    try {
+      const rawAgents = JSON.parse((await host.readFile("_bmad-output/madchamber-agents.json")).content);
+      if (Array.isArray(rawAgents.agents)) {
+        for (const entry of rawAgents.agents) {
+          if (!entry || typeof entry.id !== "string") continue;
+          const idx = personas.findIndex((x2) => x2.id === entry.id);
+          if (idx >= 0) personas[idx] = { ...personas[idx], ...entry };
+          else personas.push({ ...entry, enabled: entry.enabled !== false, custom: true });
+        }
+      }
+    } catch {
+    }
     manualTags = /* @__PURE__ */ new Map();
     try {
       const raw = JSON.parse((await host.readFile("_bmad-output/madchamber-tags.json")).content);
@@ -6817,13 +6917,85 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
     for (const n of [g, st2, pa]) n.addEventListener("change", save);
     cu.addEventListener("input", save);
   })();
-  $2("#popout").addEventListener("click", () => void host.openSurface("plugin:madchamber").catch(() => void host.toast({ kind: "error", message: "Pop-out unavailable here \u2014 open BMAD from Pages for full-screen." })));
-  $2("#minimize").addEventListener("click", () => {
-    $2("#mini").hidden = false;
+  function showPage(page) {
+    rootEl.dataset.page = page;
+    $2("#settings-page").hidden = page !== "settings";
+    $2("#agents-page").hidden = page !== "agents";
+    if (!page) renderBoard();
+    else {
+      detailEl.hidden = true;
+      boardEl.hidden = true;
+    }
+  }
+  $2("#open-settings").addEventListener("click", () => showPage("settings"));
+  $2("#open-agents").addEventListener("click", () => {
+    renderPersonas();
+    showPage("agents");
   });
-  $2("#mini-btn").addEventListener("click", () => {
-    $2("#mini").hidden = true;
+  for (const b of [...root.querySelectorAll("[data-back]")]) b.addEventListener("click", () => showPage(""));
+  $2("#conjure-btn").addEventListener("click", () => void draft("Use the conjure skill: interview me with the native question tool (10 questions), then insert my agent into _bmad-output/madchamber-agents.json, assign a pooled avatar, and call madchamber_install_agent.\n\n", "bmad"));
+  var miniwin = $2("#miniwin");
+  var miniCircle = $2("#mini-btn");
+  function syncMiniLine() {
+    const live = cards.filter((c) => c.status === "in-progress" || c.status === "review").length;
+    $2("#miniwin-line").textContent = exampleActive ? "Example board \u2014 clear it in the main panel for your real board." : `${cards.length} artifacts \xB7 ${live} in flight`;
+    $2("#miniwin-status").textContent = exampleActive ? "example" : "";
+  }
+  function openMini() {
+    miniwin.hidden = false;
+    miniCircle.hidden = true;
+    syncMiniLine();
+  }
+  function toCircle() {
+    miniwin.hidden = true;
+    miniCircle.hidden = false;
+    syncMiniLine();
+  }
+  function closeMini() {
+    miniwin.hidden = true;
+    miniCircle.hidden = true;
+  }
+  $2("#popout").addEventListener("click", openMini);
+  $2("#minimize").addEventListener("click", toCircle);
+  miniCircle.addEventListener("click", openMini);
+  $2(".miniwin-min").addEventListener("click", toCircle);
+  $2(".miniwin-close").addEventListener("click", closeMini);
+  var miniHead = $2("#miniwin-head");
+  miniHead.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const rect = miniwin.getBoundingClientRect();
+    const dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+    miniHead.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const x2 = Math.min(Math.max(8, ev.clientX - dx), window.innerWidth - 90);
+      const y2 = Math.min(Math.max(8, ev.clientY - dy), window.innerHeight - 70);
+      miniwin.style.left = `${x2}px`;
+      miniwin.style.top = `${y2}px`;
+      miniwin.style.right = "auto";
+      miniwin.style.bottom = "auto";
+    };
+    const up = () => {
+      miniHead.removeEventListener("pointermove", move);
+      miniHead.removeEventListener("pointerup", up);
+    };
+    miniHead.addEventListener("pointermove", move);
+    miniHead.addEventListener("pointerup", up);
   });
+  function miniSendWorkflow(id) {
+    const miniGoal = $2("#mini-goal").value.trim();
+    goalEl.value = miniGoal;
+    if (id === "annoyed") {
+      const wf = WORKFLOWS.find((w) => w.id === "annoyed");
+      void laneDraft(wf.prompt, WORKFLOW_AGENT[wf.id], "Just build it");
+    } else if (id === "plan") void laneDraft("Use madchamber-analyze then madchamber-plan for this. Stop after PRD for my review:\n\n", "bmad-agent-pm", "Plan first");
+    else if (id === "review") void laneDraft("Use madchamber-review (bmad-code-review) on the latest change against its story criteria:\n\n", "bmad-agent-dev", "Review");
+    else void laneDraft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id], "Fast Lane build");
+  }
+  $2("#mini-send").addEventListener("click", () => miniSendWorkflow("fast"));
+  $2("#mini-goal").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") miniSendWorkflow("fast");
+  });
+  for (const b of [...root.querySelectorAll("[data-mini]")]) b.addEventListener("click", () => miniSendWorkflow(b.dataset.mini));
   for (const w of WORKFLOWS.filter((w2) => w2.id !== "fast-lane")) {
     const b = el2("button", "", w.label);
     b.type = "button";
@@ -6879,6 +7051,130 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
     $2("#keypoints").hidden = true;
     void load();
   });
+  function selectOptions(values, current) {
+    return values.map((v2) => `<option ${v2 === current ? "selected" : ""}>${v2}</option>`).join("");
+  }
+  function renderPersonas() {
+    const list = $2("#persona-list");
+    list.replaceChildren();
+    for (const persona of personas) {
+      const card = el2("div", `persona-card${persona.enabled ? "" : " disabled"}`);
+      const top = el2("div", "row wrap");
+      top.innerHTML = avatarHtml(persona);
+      top.append(el2("strong", "", persona.name));
+      const on2 = document.createElement("label");
+      on2.className = "persona-on";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = persona.enabled;
+      on2.append(cb, el2("span", "", persona.enabled ? "On" : "Off"));
+      cb.addEventListener("change", async () => {
+        persona.enabled = cb.checked;
+        await saveAgents();
+        renderAgents();
+        renderPersonas();
+        void host.toast({ kind: "info", message: `${persona.name} ${persona.enabled ? "enabled" : "disabled \u2014 swarm steps for this agent will be skipped"}.` });
+      });
+      top.append(on2);
+      const reroll = el2("button", "", "Reroll avatar");
+      reroll.type = "button";
+      reroll.addEventListener("click", async () => {
+        const dir = persona.pronouns.replace("/", "-");
+        const n = POOL_SIZES[`${dir}/${persona.ageGroup}`] ?? 7;
+        persona.avatar = `assets/avatars/pool/${dir}/${persona.ageGroup}-${String(Math.floor(Math.random() * n) + 1).padStart(3, "0")}.svg`;
+        await saveAgents();
+        renderAgents();
+        renderPersonas();
+      });
+      top.append(reroll);
+      if (persona.custom) {
+        const del = el2("button", "", "Remove");
+        del.type = "button";
+        del.addEventListener("click", async () => {
+          personas = personas.filter((x2) => x2.id !== persona.id);
+          await saveAgents();
+          renderAgents();
+          renderPersonas();
+        });
+        top.append(del);
+      }
+      const fields = el2("div", "row wrap persona-fields");
+      const nameIn = document.createElement("input");
+      nameIn.value = persona.name;
+      nameIn.placeholder = "Name";
+      const bioIn = document.createElement("input");
+      bioIn.value = persona.bio;
+      bioIn.placeholder = "Bio";
+      const pronSel = document.createElement("select");
+      pronSel.innerHTML = selectOptions(PRONOUN_GROUPS, persona.pronouns);
+      const ageSel = document.createElement("select");
+      ageSel.innerHTML = selectOptions(AGE_GROUPS, persona.ageGroup);
+      const emoSel = document.createElement("select");
+      emoSel.innerHTML = selectOptions(EMOTIONS, persona.emotion);
+      const colorIn = document.createElement("input");
+      colorIn.type = "color";
+      colorIn.value = persona.color;
+      colorIn.title = "Avatar color";
+      const apply3 = async () => {
+        persona.name = nameIn.value.trim() || persona.name;
+        persona.bio = bioIn.value;
+        persona.pronouns = pronSel.value;
+        persona.ageGroup = ageSel.value;
+        persona.emotion = emoSel.value;
+        persona.color = colorIn.value;
+        persona.avatar = poolAvatarFor(persona.id, persona.pronouns, persona.ageGroup, POOL_SIZES);
+        await saveAgents();
+        renderAgents();
+      };
+      for (const n of [nameIn, bioIn]) n.addEventListener("change", () => void apply3());
+      for (const n of [pronSel, ageSel, emoSel]) n.addEventListener("change", () => void apply3());
+      colorIn.addEventListener("change", () => void apply3());
+      fields.append(nameIn, pronSel, ageSel, emoSel, colorIn, bioIn);
+      card.append(top, fields);
+      list.append(card);
+    }
+  }
+  {
+    const pron = $2("#add-pronouns");
+    const age = $2("#add-age");
+    const emo = $2("#add-emotion");
+    const skills = [...new Set(WORKFLOWS.map((w) => w.skill))].sort();
+    const skillSel = $2("#add-skill");
+    skillSel.innerHTML = skills.map((x2) => `<option>${x2}</option>`).join("");
+    pron.innerHTML = selectOptions(PRONOUN_GROUPS, "they/them");
+    age.innerHTML = selectOptions(AGE_GROUPS, "adult");
+    emo.innerHTML = selectOptions(EMOTIONS, "calm");
+    $2("#persona-add").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $2("#add-name").value.trim();
+      if (!name) return;
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!id || personas.some((x2) => x2.id === id)) {
+        void host.toast({ kind: "error", message: "Name taken or invalid \u2014 pick another." });
+        return;
+      }
+      const persona = {
+        id,
+        name,
+        role: "Custom advisor",
+        skill: skillSel.value,
+        pronouns: pron.value,
+        ageGroup: age.value,
+        emotion: emo.value,
+        bio: "",
+        color: "#8B5CF6",
+        enabled: true,
+        avatar: poolAvatarFor(id, pron.value, age.value, POOL_SIZES),
+        custom: true
+      };
+      personas.push(persona);
+      await saveAgents();
+      renderAgents();
+      renderPersonas();
+      $2("#add-name").value = "";
+      void host.toast({ kind: "success", message: `${name} conjured into the roster (avatar assigned from pool).` });
+    });
+  }
   renderAgents();
   void load();
   window.addEventListener(

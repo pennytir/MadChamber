@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -28,6 +29,14 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.deepEqual(oc.contributes.origins, ["https://api.github.com"]);
   assert.ok(existsSync(new URL("../panel/index.html", import.meta.url)));
   assert.ok(existsSync(new URL("../assets/madchamber.svg", import.meta.url)));
+  assert.ok(existsSync(new URL("../assets/ape.svg", import.meta.url)));
+  assert.equal(oc.icon, "assets/ape.svg");
+  assert.equal(oc.contributes.panel.icon, "assets/ape.svg");
+  const poolFiles = [];
+  const walkPool = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const f = `${dir}/${e.name}`; if (e.isDirectory()) walkPool(f); else if (e.name.endsWith(".svg")) poolFiles.push(f); } };
+  walkPool(fileURLToPath(new URL("../assets/avatars/pool", import.meta.url)));
+  assert.equal(poolFiles.length, 250, "avatar pool holds 250 generated avatars");
+  assert.ok(existsSync(new URL("../assets/avatars/pool/index.json", import.meta.url)));
   // Packaged skills + autonomous agent plugin ship inside the extension.
   assert.equal(oc.contributes.skills, "skills");
   assert.equal(oc.contributes.opencodePlugin, "plugin");
@@ -38,6 +47,7 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
     .sort();
   assert.deepEqual(skillDirs, [
     "annoyed",
+    "conjure",
     "madchamber-analyze",
     "madchamber-autonomous",
     "madchamber-build",
