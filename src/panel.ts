@@ -22,10 +22,10 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.8";
+const VERSION = "1.1.9";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
-const STAR = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
+const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
 const GLYPH = {
   refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg>`,
   expand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
@@ -68,7 +68,7 @@ root.innerHTML = `
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>Penny's Mad Chamber</h1><p id="setup" class="muted">Loading…</p></div>
   <div class="head-actions">
-    <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span>Star</span><span class="stars-sep"></span><span id="stars-count">—</span></button>
+    <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span id="stars-count">—</span></button>
     <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
     <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
     <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>
@@ -812,7 +812,7 @@ $("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() 
 $("#stars").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
 void (async () => {
   const countEl = $<HTMLElement>("#stars-count");
-  const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
+  const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(".", ",").replace(/,0$/, "")}k` : String(n));
   let cached: { count?: number; at?: number } | null = null;
   try {
     const raw = await host.storage.get("stars");
