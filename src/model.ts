@@ -52,7 +52,7 @@ export type PersonaDef = {
 
 /** Built-in BMAD personas shown as panel chips and installed as OpenCode agents. */
 export const PERSONA_DEFS: PersonaDef[] = [
-  { id: "madchamber", name: "bmad", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
+  { id: "madchamber", name: "Penny", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
   { id: "mary", name: "Mary", role: "Analyst", skill: "bmad-agent-analyst", pronouns: "she/her", ageGroup: "adult", emotion: "curious", color: "#2563EB", bio: "Analyst. Briefs, research, discovery.", enabled: true },
   { id: "john", name: "John", role: "PM", skill: "bmad-agent-pm", pronouns: "he/him", ageGroup: "adult", emotion: "stern", color: "#0F766E", bio: "Product manager. PRD and acceptance criteria.", enabled: true },
   { id: "sally", name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer", pronouns: "she/her", ageGroup: "young-adult", emotion: "cheerful", color: "#DB2777", bio: "UX designer. Flows, screens, interaction.", enabled: true },
@@ -75,7 +75,7 @@ export function poolAvatarFor(id: string, pronouns: string, ageGroup: string, gr
 }
 
 export const AGENTS = [
-  { name: "bmad", role: "Chief of Staff — setup, help, what next", skill: "bmad" },
+  { name: "Penny", role: "Chief of Staff — setup, help, what next", skill: "bmad" },
   { name: "Mary", role: "Analyst — briefs, research", skill: "bmad-agent-analyst" },
   { name: "John", role: "PM — PRD", skill: "bmad-agent-pm" },
   { name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer" },

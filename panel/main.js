@@ -5908,7 +5908,7 @@ Please report this to https://github.com/markedjs/marked.`;
     { id: "done", label: "Done", hint: "Completed stories and retrospectives" }
   ];
   var PERSONA_DEFS = [
-    { id: "madchamber", name: "bmad", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
+    { id: "madchamber", name: "Penny", role: "Chief of Staff", skill: "bmad", pronouns: "it/its", ageGroup: "adult", emotion: "focused", color: "#8B5CF6", bio: "Chief of Staff. Routes work to the right specialist.", enabled: true },
     { id: "mary", name: "Mary", role: "Analyst", skill: "bmad-agent-analyst", pronouns: "she/her", ageGroup: "adult", emotion: "curious", color: "#2563EB", bio: "Analyst. Briefs, research, discovery.", enabled: true },
     { id: "john", name: "John", role: "PM", skill: "bmad-agent-pm", pronouns: "he/him", ageGroup: "adult", emotion: "stern", color: "#0F766E", bio: "Product manager. PRD and acceptance criteria.", enabled: true },
     { id: "sally", name: "Sally", role: "UX Designer", skill: "bmad-agent-ux-designer", pronouns: "she/her", ageGroup: "young-adult", emotion: "cheerful", color: "#DB2777", bio: "UX designer. Flows, screens, interaction.", enabled: true },
@@ -6170,7 +6170,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.1.7";
+  var VERSION = "1.1.8";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
   var STAR = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
@@ -6201,7 +6201,7 @@ Please report this to https://github.com/markedjs/marked.`;
   root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
-  <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading\u2026</p></div>
+  <div class="head-title"><h1>Penny's Mad Chamber</h1><p id="setup" class="muted">Loading\u2026</p></div>
   <div class="head-actions">
     <button id="stars" type="button" class="stars-btn" title="GitHub stars \u2014 open repo">${STAR}<span>Star</span><span class="stars-sep"></span><span id="stars-count">\u2014</span></button>
     <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
@@ -6227,7 +6227,7 @@ Please report this to https://github.com/markedjs/marked.`;
   <ul id="lane-thread" class="lane-thread"></ul>
 </section>
 <section id="settings-page" class="page-view" hidden>
-  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 BMAD</button><span class="muted">/</span><span>Prompt settings</span></nav>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 Penny's Mad Chamber</button><span class="muted">/</span><span>Prompt settings</span></nav>
   <div class="prefs">
     <label><input type="checkbox" id="pref-goal" checked /> Include goal text</label>
     <label><input type="checkbox" id="pref-status" /> Include board status</label>
@@ -6236,7 +6236,7 @@ Please report this to https://github.com/markedjs/marked.`;
   </div>
 </section>
 <section id="agents-page" class="page-view" hidden>
-  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 BMAD</button><span class="muted">/</span><span>Agents</span></nav>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>\u2039 Penny's Mad Chamber</button><span class="muted">/</span><span>Agents</span></nav>
   <div class="row wrap">
     <button id="conjure-btn" type="button" class="primary">Conjure agent\u2026</button>
     <span class="muted small">10-question interview in chat, then avatar + agent installed for you.</span>
@@ -6281,7 +6281,7 @@ Please report this to https://github.com/markedjs/marked.`;
 <button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
 <div id="miniwin" class="miniwin glass" hidden>
   <div class="miniwin-head" id="miniwin-head">
-    <span class="miniwin-ape">${MONKEY}</span><strong>MadChamber</strong><span id="miniwin-status" class="muted small"></span>
+    <span class="miniwin-ape">${MONKEY}</span><strong>Penny's Mad Chamber</strong><span id="miniwin-status" class="muted small"></span>
     <span class="miniwin-spacer"></span>
     <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
     <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>

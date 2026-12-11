@@ -9,10 +9,10 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v10";
+const AGENT_VERSION = "madchamber-agent v11";
 const AGENT_CONTENT = `---
-name: madchamber
-description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
+name: penny
+description: Penny — MadChamber chief of staff and autonomous BMAD operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
 mode: all
 color: "#8B5CF6"
 icon: "🐵"

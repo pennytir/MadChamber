@@ -22,7 +22,7 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.7";
+const VERSION = "1.1.8";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
 const STAR = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
@@ -66,7 +66,7 @@ const rootEl: HTMLElement = root;
 root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
-  <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
+  <div class="head-title"><h1>Penny's Mad Chamber</h1><p id="setup" class="muted">Loading…</p></div>
   <div class="head-actions">
     <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span>Star</span><span class="stars-sep"></span><span id="stars-count">—</span></button>
     <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
@@ -92,7 +92,7 @@ root.innerHTML = `
   <ul id="lane-thread" class="lane-thread"></ul>
 </section>
 <section id="settings-page" class="page-view" hidden>
-  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ BMAD</button><span class="muted">/</span><span>Prompt settings</span></nav>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ Penny's Mad Chamber</button><span class="muted">/</span><span>Prompt settings</span></nav>
   <div class="prefs">
     <label><input type="checkbox" id="pref-goal" checked /> Include goal text</label>
     <label><input type="checkbox" id="pref-status" /> Include board status</label>
@@ -101,7 +101,7 @@ root.innerHTML = `
   </div>
 </section>
 <section id="agents-page" class="page-view" hidden>
-  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ BMAD</button><span class="muted">/</span><span>Agents</span></nav>
+  <nav class="crumb"><button type="button" class="linklike crumb-back" data-back>‹ Penny's Mad Chamber</button><span class="muted">/</span><span>Agents</span></nav>
   <div class="row wrap">
     <button id="conjure-btn" type="button" class="primary">Conjure agent…</button>
     <span class="muted small">10-question interview in chat, then avatar + agent installed for you.</span>
@@ -146,7 +146,7 @@ root.innerHTML = `
 <button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
 <div id="miniwin" class="miniwin glass" hidden>
   <div class="miniwin-head" id="miniwin-head">
-    <span class="miniwin-ape">${MONKEY}</span><strong>MadChamber</strong><span id="miniwin-status" class="muted small"></span>
+    <span class="miniwin-ape">${MONKEY}</span><strong>Penny's Mad Chamber</strong><span id="miniwin-status" class="muted small"></span>
     <span class="miniwin-spacer"></span>
     <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
     <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>

@@ -39,7 +39,7 @@ test("setup installs a picker-visible global madchamber agent (mode: all) with r
   try {
     await plugin.setup({ tool: { transform: () => {} } });
     const md = await readFile(join(dir, "madchamber.md"), "utf8");
-    assert.match(md, /^---\nname: madchamber\n/);
+    assert.match(md, /^---\nname: penny\n/);
     assert.match(md, /mode: all/);
     assert.match(md, /icon: "🐵"/);
     for (const s of ["madchamber-autonomous", "annoyed", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
