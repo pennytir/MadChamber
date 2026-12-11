@@ -4,6 +4,7 @@ import { Marked } from "marked";
 import DOMPurify from "dompurify";
 import {
   AGENTS,
+  EXAMPLE_FILES,
   SCAN_ROOTS,
   STAGES,
   WORKFLOWS,
@@ -13,7 +14,7 @@ import {
   type Card,
 } from "./model.js";
 
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -63,6 +64,13 @@ root.innerHTML = `
   <div id="agent-row" class="agent-row"></div>
 </section>
 <label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story…" /></label>
+<section id="example-banner" class="example-banner" hidden>
+  <p><strong>Example project</strong> — packaged dummy BMAD data so you can see the board. Not your files.</p>
+  <div class="row wrap">
+    <button id="example-try" type="button" class="primary">Try example prompt</button>
+    <button id="example-clear" type="button">Clear Example</button>
+  </div>
+</section>
 <main id="board"></main>
 <section id="detail" hidden></section>
 <footer class="foot">
@@ -79,6 +87,7 @@ const goalEl = $<HTMLInputElement>("#goal");
 let cards: Card[] = [];
 let contents = new Map<string, string>();
 let query = "";
+let exampleActive = false;
 
 const escapeHtml = (t: string) =>
   t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -325,6 +334,24 @@ async function load(): Promise<void> {
     ? `${cards.length} artifacts · ${hasBmad ? "_bmad/ present" : "no _bmad/ found — run BMAD setup below"}`
     : "No BMAD output yet. Install: npx bmad-method install — then use “BMAD setup”.";
   lastHasOutput = board.setup.hasOutput;
+  if (!board.setup.hasOutput && cards.length === 0) {
+    let dismissed = false;
+    try { dismissed = (await host.storage.get("example:dismissed")) === true; } catch { /* storage unavailable */ }
+    if (!dismissed) {
+      exampleActive = true;
+      cards = buildBoard(EXAMPLE_FILES).cards;
+      contents = new Map(EXAMPLE_FILES.map((f) => [f.path, f.content]));
+      lastHasOutput = true;
+      setupEl.textContent = "Example project — packaged dummy data. Clear it below for your real (empty) board.";
+      $("#example-banner").hidden = false;
+      $("#keypoints").hidden = true;
+      renderAgents();
+      renderBoard();
+      return;
+    }
+  }
+  exampleActive = false;
+  $("#example-banner").hidden = true;
   renderAgents();
   if (!board.setup.hasOutput && cards.length === 0) {
     boardEl.replaceChildren(
@@ -359,6 +386,18 @@ for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   $("#workflows").append(b);
 }
 $("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
+$("#example-try").addEventListener("click", () => {
+  goalEl.value = "Add an example search page";
+  const wf = WORKFLOWS.find((w) => w.id === "annoyed")!;
+  void draft(wf.prompt, WORKFLOW_AGENT[wf.id]);
+});
+$("#example-clear").addEventListener("click", async () => {
+  exampleActive = false;
+  try { await host.storage.set("example:dismissed", true); } catch { /* storage unavailable */ }
+  $("#example-banner").hidden = true;
+  $("#keypoints").hidden = true;
+  void load();
+});
 renderAgents();
 void load();
 window.addEventListener(

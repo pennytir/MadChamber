@@ -5967,6 +5967,36 @@ Please report this to https://github.com/markedjs/marked.`;
       prompt: "Use the bmad agent to run BMAD setup in this project. If BMAD is not installed, call madchamber_install_bmad (or run: npx bmad-method install -m method -t opencode -y; Node 22+ and uv required), then bmad setup. Report installed modules and versions:\n\n"
     }
   ];
+  var EXAMPLE_FILES = [
+    {
+      path: "_bmad-output/planning-artifacts/product-brief-example.md",
+      content: "# Example: Launch Pad Brief\n\nGoal: show what a BMAD board looks like. This is packaged demo data, not your project.\n"
+    },
+    {
+      path: "_bmad-output/planning-artifacts/prd-example.md",
+      content: "# Example PRD\n\n## Requirements\n\n- Board shows every stage.\n- Stories carry sprint status.\n"
+    },
+    {
+      path: "_bmad-output/planning-artifacts/architecture.md",
+      content: "# Example Architecture\n\nSingle panel, files capability only.\n"
+    },
+    {
+      path: "_bmad-output/planning-artifacts/epics.md",
+      content: "# Example Epics\n\nEpic 1: Boards.\n"
+    },
+    {
+      path: "_bmad-output/implementation-artifacts/sprint-status.yaml",
+      content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n"
+    },
+    {
+      path: "_bmad-output/implementation-artifacts/1-1-login.md",
+      content: "# Story 1.1 Login\n\n- [x] Form\n- [x] Session\n"
+    },
+    {
+      path: "_bmad-output/implementation-artifacts/1-2-search.md",
+      content: "# Story 1.2 Search\n\n- [x] Index\n- [ ] Results UI\n"
+    }
+  ];
   function parseFrontmatter(content) {
     if (!content.startsWith("---")) return {};
     const end = content.indexOf("\n---", 3);
@@ -6103,7 +6133,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "0.6.0";
+  var VERSION = "0.7.0";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
   var lineIcon = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -6151,6 +6181,13 @@ Please report this to https://github.com/markedjs/marked.`;
   <div id="agent-row" class="agent-row"></div>
 </section>
 <label class="search">Search artifacts <input id="q" type="search" placeholder="brief, prd, story\u2026" /></label>
+<section id="example-banner" class="example-banner" hidden>
+  <p><strong>Example project</strong> \u2014 packaged dummy BMAD data so you can see the board. Not your files.</p>
+  <div class="row wrap">
+    <button id="example-try" type="button" class="primary">Try example prompt</button>
+    <button id="example-clear" type="button">Clear Example</button>
+  </div>
+</section>
 <main id="board"></main>
 <section id="detail" hidden></section>
 <footer class="foot">
@@ -6166,6 +6203,7 @@ Please report this to https://github.com/markedjs/marked.`;
   var cards = [];
   var contents = /* @__PURE__ */ new Map();
   var query = "";
+  var exampleActive = false;
   var escapeHtml = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   var md = new ue({
     gfm: true,
@@ -6400,6 +6438,27 @@ Write exactly 3 short key-point lines about where this project stands and what h
     });
     setupEl.textContent = board.setup.hasOutput ? `${cards.length} artifacts \xB7 ${hasBmad ? "_bmad/ present" : "no _bmad/ found \u2014 run BMAD setup below"}` : "No BMAD output yet. Install: npx bmad-method install \u2014 then use \u201CBMAD setup\u201D.";
     lastHasOutput = board.setup.hasOutput;
+    if (!board.setup.hasOutput && cards.length === 0) {
+      let dismissed = false;
+      try {
+        dismissed = await host.storage.get("example:dismissed") === true;
+      } catch {
+      }
+      if (!dismissed) {
+        exampleActive = true;
+        cards = buildBoard(EXAMPLE_FILES).cards;
+        contents = new Map(EXAMPLE_FILES.map((f) => [f.path, f.content]));
+        lastHasOutput = true;
+        setupEl.textContent = "Example project \u2014 packaged dummy data. Clear it below for your real (empty) board.";
+        $2("#example-banner").hidden = false;
+        $2("#keypoints").hidden = true;
+        renderAgents();
+        renderBoard();
+        return;
+      }
+    }
+    exampleActive = false;
+    $2("#example-banner").hidden = true;
     renderAgents();
     if (!board.setup.hasOutput && cards.length === 0) {
       boardEl.replaceChildren(
@@ -6434,6 +6493,21 @@ Write exactly 3 short key-point lines about where this project stands and what h
   }
   $2("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {
   }));
+  $2("#example-try").addEventListener("click", () => {
+    goalEl.value = "Add an example search page";
+    const wf = WORKFLOWS.find((w) => w.id === "annoyed");
+    void draft(wf.prompt, WORKFLOW_AGENT[wf.id]);
+  });
+  $2("#example-clear").addEventListener("click", async () => {
+    exampleActive = false;
+    try {
+      await host.storage.set("example:dismissed", true);
+    } catch {
+    }
+    $2("#example-banner").hidden = true;
+    $2("#keypoints").hidden = true;
+    void load();
+  });
   renderAgents();
   void load();
   window.addEventListener(

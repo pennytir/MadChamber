@@ -117,6 +117,38 @@ export const WORKFLOWS: Workflow[] = [
   },
 ];
 
+/** Packaged dummy project shown when a real project has no BMAD artifacts yet. */
+export const EXAMPLE_FILES: BmadFile[] = [
+  {
+    path: "_bmad-output/planning-artifacts/product-brief-example.md",
+    content: "# Example: Launch Pad Brief\n\nGoal: show what a BMAD board looks like. This is packaged demo data, not your project.\n",
+  },
+  {
+    path: "_bmad-output/planning-artifacts/prd-example.md",
+    content: "# Example PRD\n\n## Requirements\n\n- Board shows every stage.\n- Stories carry sprint status.\n",
+  },
+  {
+    path: "_bmad-output/planning-artifacts/architecture.md",
+    content: "# Example Architecture\n\nSingle panel, files capability only.\n",
+  },
+  {
+    path: "_bmad-output/planning-artifacts/epics.md",
+    content: "# Example Epics\n\nEpic 1: Boards.\n",
+  },
+  {
+    path: "_bmad-output/implementation-artifacts/sprint-status.yaml",
+    content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n",
+  },
+  {
+    path: "_bmad-output/implementation-artifacts/1-1-login.md",
+    content: "# Story 1.1 Login\n\n- [x] Form\n- [x] Session\n",
+  },
+  {
+    path: "_bmad-output/implementation-artifacts/1-2-search.md",
+    content: "# Story 1.2 Search\n\n- [x] Index\n- [ ] Results UI\n",
+  },
+];
+
 export function parseFrontmatter(content: string): Record<string, string> {
   if (!content.startsWith("---")) return {};
   const end = content.indexOf("\n---", 3);

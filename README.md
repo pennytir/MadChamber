@@ -34,6 +34,9 @@ that install inside OpenChamber with the extension (see below).
   and BMAD setup (the `bmad` Chief of Staff). Buttons only *draft* in the current chat; you
   send.
 - **Badge** — count of in-progress / in-review stories on the rail icon.
+- **Packaged example** — projects with no BMAD artifacts yet show a dummy
+  example board (banner-labeled) with a **Try example prompt** button and
+  **Clear Example**; clearing is remembered per host storage.
 - **Agents roster** — who does which phase.
 
 Panel permissions are minimal: `files` (read project artifacts) and `prompt` (draft into
