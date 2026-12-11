@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest an improvement to MadChamber
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Board (cards, stages, search)
+        - Artifact detail / markdown rendering
+        - Workflow buttons (prompts drafted in chat)
+        - Fast Lane
+        - Packaged skills (madchamber-*)
+        - Autonomous agent plugin (madchamber_run / status / file-issue)
+        - Docs / README
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What are you trying to do that MadChamber makes hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you would like to happen. Sketch the UI/tool behavior if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "MadChamber 0.2.0 · OpenChamber 2.9.1 · BMAD v7 · macOS"
+    validations:
+      required: false

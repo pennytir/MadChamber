@@ -1,9 +1,20 @@
 # MadChamber — BMAD Method for OpenChamber
 
+[![Verify](https://github.com/pennytir/MadChamber/actions/workflows/verify.yml/badge.svg)](https://github.com/pennytir/MadChamber/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/pennytir/MadChamber?style=social)](https://github.com/pennytir/MadChamber/stargazers)
+![OpenChamber extension](https://img.shields.io/badge/OpenChamber-extension-blue)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![BMAD Method](https://img.shields.io/badge/BMAD-Method-8B5CF6)
+
 A visual board for the [BMAD Method](https://github.com/bmad-code-org/BMAD-METHOD) inside
 [OpenChamber](https://docs.openchamber.dev/sdk/): see Analysis → Planning → Solutioning →
 Implementation artifacts and stories, then draft the right BMAD workflow prompt in your
-current chat.
+current chat. MadChamber also ships packaged **skills** and an **autonomous agent plugin**
+that install inside OpenChamber with the extension (see below).
+
+`openchamber` `bmad` `bmad-method` `ai-agents` `agile` `spec-driven-development` `opencode`
+`typescript` `developer-tools` `ai-driven-development`
 
 ![BMAD board in OpenChamber: Analysis, Planning and Solutioning cards from a fixture BMAD project](docs/images/board.png)
 ![Artifact detail with rendered markdown and Fast Lane, code review and retrospective actions](docs/images/detail.png)
@@ -16,8 +27,8 @@ current chat.
 - **Both layouts** — BMad v7 `_bmad-output/planning-artifacts/` +
   `_bmad-output/implementation-artifacts/` (incl. `sprint-status.yaml`), and legacy v6
   `docs/prd.md`, `docs/architecture.md`, `docs/epics.md`, `docs/stories/`.
-- **Card detail** — click any artifact to read it, with Fast Lane build, code-review, and
-  retrospective actions that draft prompts referencing that file.
+- **Card detail** — click any artifact to read it (rendered markdown), with Fast Lane
+  build, code-review, and retrospective actions that draft prompts referencing that file.
 - **Workflow bar** — Fast Lane (`bmad-build`), build-auto, Analyze (Mary), Plan (John),
   Design + Solutioning (Sally/Winston), Epics + Stories (Sofia), code review, retrospective,
   and BMAD setup (the `bmad` Chief of Staff). Buttons only *draft* in the current chat; you
@@ -25,15 +36,54 @@ current chat.
 - **Badge** — count of in-progress / in-review stories on the rail icon.
 - **Agents roster** — who does which phase.
 
-Permissions are minimal: `files` (read project artifacts) and `prompt` (draft into chat).
-No service, no network, no CLI execution. BMAD itself is installed per project:
+Panel permissions are minimal: `files` (read project artifacts) and `prompt` (draft into
+chat). No service, no network from the panel. The packaged skills/plugin (below) add the
+`skills` and `opencodePlugin` approvals — OpenChamber shows them as their own rows at
+install. BMAD itself is installed per project:
 
 ```sh
 npx bmad-method install -y   # Node 22+, uv required; see BMAD-METHOD docs
 ```
 
 Then ask the `bmad` agent for `bmad setup` in chat (or use MadChamber's **BMAD setup**
-button).
+button, or the packaged `madchamber-setup` skill).
+
+## Packaged skills (install with the extension)
+
+Enabling MadChamber delivers these skills to every agent in OpenChamber
+(`contributes.skills`), one per board action:
+
+| Skill | Action |
+| --- | --- |
+| `madchamber-autonomous` | Full autonomous run with swarm fan-out |
+| `madchamber-fast-lane` | `bmad-build` for small changes |
+| `madchamber-analyze` | Mary — brief/research (Analysis) |
+| `madchamber-plan` | John — PRD (Planning) |
+| `madchamber-design` | Sally + Winston in parallel (Solutioning) |
+| `madchamber-stories` | Sofia — epics, stories, sprint-status |
+| `madchamber-build` | Amelia builds next ready story, then review |
+| `madchamber-review` | `bmad-code-review` vs acceptance criteria |
+| `madchamber-retro` | `bmad-retrospective` for completed work |
+| `madchamber-setup` | Install BMAD + `bmad setup` |
+| `madchamber-file-issue` | File a MadChamber GitHub issue via `gh` |
+
+## Autonomous agent (OpenCode plugin)
+
+`contributes.opencodePlugin` ships a dependency-free plugin (`plugin/index.js`) that
+installs inside OpenChamber's OpenCode. It registers three tools:
+
+- **`madchamber_status`** — scan the project and return the board (stages, story
+  statuses from `sprint-status.yaml`).
+- **`madchamber_run`** — execute a goal end to end with a **packaged agent swarm**:
+  phase groups run in parallel inside a group, sequentially across groups
+  (Full Depth: [Analyze + Recon] → [PRD] → [UX + Architecture] → [Stories] →
+  [Build] → [Review]; Fast Lane: [Build] → [Review]). Default `mode=spawn` runs
+  each step with `opencode run --auto` subagents; `mode=prompts` writes the
+  swarm prompt files under `_bmad-output/madchamber-runs/<id>/` for the calling
+  agent to fan out itself. Every run leaves a `summary.txt` audit trail —
+  success is checked against real artifact files, never self-report.
+- **`madchamber_file_issue`** — file a bug/feature/docs issue on this repo with
+  `gh`, using the templates below (`dryRun` previews without submitting).
 
 ## Install
 
@@ -43,26 +93,51 @@ In OpenChamber **Settings → Extensions**, add:
 https://github.com/pennytir/MadChamber
 ```
 
-(Or add the local folder path while developing.) Approve `files` + `prompt`, then open
-**BMAD** in the rail.
+(Or add the local folder path while developing.) Approve the requested rows
+(`files`, `prompt`, `skills`, OpenCode plugin), then open **BMAD** in the rail.
+Skills and the plugin activate while the extension is enabled; disabling the
+extension withdraws them.
+
+## Report an issue
+
+Use [Issues → New issue](https://github.com/pennytir/MadChamber/issues/new/choose):
+**Bug report** and **Feature request** templates live in
+`.github/ISSUE_TEMPLATE/`. Or enable MadChamber and ask your agent to use the
+`madchamber-file-issue` skill. BMAD-core bugs belong in
+[bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD/issues);
+OpenChamber host bugs in [openchamber/openchamber](https://github.com/openchamber/openchamber/issues).
 
 ## Develop
 
-Requires Node 22.20+ and pnpm.
+Requires Node 22.20+ and pnpm. See [CONTRIBUTING.md](CONTRIBUTING.md) for the
+full contribution policy (sandbox branch, commit-by-commit, bundle rules).
 
 ```sh
 pnpm install
-pnpm run check   # typecheck → model/manifest tests → build panel/main.js
+pnpm run check   # typecheck → model/manifest/plugin tests → build panel/main.js
+./node_modules/.bin/openchamber-guest-check .
 ```
 
 `panel/main.js` is a tracked, built IIFE bundle — rebuild after source changes
 (`pnpm run build`) and commit it. There is no service bundle.
 
-| Skill surface | Where |
+| Surface | Where |
 | --- | --- |
 | Artifact → stage/status derivation | `src/model.ts` (pure, unit-tested) |
 | Panel UI, host file walking, prompt drafting | `src/panel.ts` |
+| Packaged skills for every action | `skills/madchamber-*/SKILL.md` |
+| Autonomous swarm agent tools | `plugin/index.js` |
 | Domain words | `GLOSSARY.md` |
+
+## Community
+
+![Star History Chart](https://starchart.cc/pennytir/MadChamber.svg)
+
+### Contributors
+
+<a href="https://github.com/pennytir/MadChamber/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=pennytir/MadChamber" alt="MadChamber contributors gallery" />
+</a>
 
 ## Not affiliated
 

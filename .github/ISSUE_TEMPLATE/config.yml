@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: BMAD-METHOD issues (upstream BMAD bugs/features)
+    url: https://github.com/bmad-code-org/BMAD-METHOD/issues
+    about: Bugs in BMAD itself, its agents, skills, or installer belong upstream.
+  - name: OpenChamber issues (host bugs)
+    url: https://github.com/openchamber/openchamber/issues
+    about: Extension host, panel rail, or SDK delivery bugs belong to OpenChamber.
+  - name: OpenChamber extension SDK docs
+    url: https://docs.openchamber.dev/sdk/
+    about: How extensions, skills, and OpenCode plugins are packaged and approved.

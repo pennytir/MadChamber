@@ -1,0 +1,63 @@
+name: Bug report
+description: Something in the MadChamber extension is broken
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please keep secrets, tokens, and private paths out — relative paths only.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Board (cards, stages, search)
+        - Artifact detail / markdown rendering
+        - Workflow buttons (prompts drafted in chat)
+        - Fast Lane
+        - Packaged skills (madchamber-*)
+        - Autonomous agent plugin (madchamber_run / status / file-issue)
+        - Setup / install
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps, including the project layout (which BMAD folder: _bmad-output/ or docs/).
+      placeholder: |
+        1. Open BMAD panel in project X
+        2. Click Refresh
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: Include the exact error/toast text if any.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: MadChamber version, OpenChamber version, BMAD-METHOD version (if known), OS.
+      placeholder: "MadChamber 0.2.0 · OpenChamber 2.9.1 · BMAD v7 · macOS"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / screenshots
+      description: Redact secrets. Panel errors usually appear as toasts — quote them verbatim.
+    validations:
+      required: false
