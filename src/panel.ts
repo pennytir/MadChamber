@@ -22,7 +22,7 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.11";
+const VERSION = "1.2.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
 const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
@@ -143,16 +143,22 @@ root.innerHTML = `
   <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
-<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
+<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>
+  <span class="mini-bulb" aria-hidden="true">💡</span>
+  <span class="mini-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
+  ${MONKEY}
+</button>
 <div id="miniwin" class="miniwin glass" hidden>
   <div class="miniwin-head" id="miniwin-head">
     <span class="miniwin-ape">${MONKEY}</span><strong>Penny's Mad Chamber</strong><span id="miniwin-status" class="muted small"></span>
     <span class="miniwin-spacer"></span>
+    <button type="button" class="expand-pill" id="miniwin-expand" title="Expand back to full panel">‹›</button>
     <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
     <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>
   </div>
   <div class="miniwin-body">
     <p id="miniwin-line" class="muted small">Board summary loads in panel.</p>
+    <div id="mini-agents" class="mini-agents"></div>
     <div class="row"><input id="mini-goal" placeholder="What do you want to change?" /><button type="button" id="mini-send" class="primary">Send</button></div>
     <div class="row wrap">
       <button type="button" data-mini="annoyed">Just build it</button>
@@ -273,6 +279,20 @@ function activeAgents(): Set<string> {
   return active;
 }
 
+function draftForPersona(persona: PersonaDef): void {
+  if (!persona.enabled) {
+    void host.toast({ kind: "info", message: `${persona.name} is off — drafting with Penny (chief) instead.` });
+    const wf = WORKFLOWS.find((w) => w.id === "fast-lane")!;
+    void draft(wf.prompt, "bmad");
+    return;
+  }
+  const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
+  const wf = WORKFLOWS.find((w) => w.id === wfId);
+  void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).\n\n`, persona.skill);
+}
+
+let lastActiveAt = Date.now();
+
 function renderAgents(): void {
   const row = $("#agent-row");
   row.replaceChildren();
@@ -287,20 +307,25 @@ function renderAgents(): void {
       : `${persona.name} is off — click to draft with the bmad chief instead`;
     chip.innerHTML = avatarHtml(persona);
     chip.append(el("span", "agent-name", persona.name));
-    chip.addEventListener("click", () => {
-      if (!persona.enabled) {
-        void host.toast({ kind: "info", message: `${persona.name} is off — drafting with bmad chief instead.` });
-        const wf = WORKFLOWS.find((w) => w.id === "fast-lane")!;
-        void draft(wf.prompt, "bmad");
-        return;
-      }
-      const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
-      const wf = WORKFLOWS.find((w) => w.id === wfId);
-      void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).\n\n`, persona.skill);
-    });
+    chip.addEventListener("click", () => draftForPersona(persona));
     row.append(chip);
   }
-  $("#mini-btn").classList.toggle("glow", [...active].some((sk) => personas.some((x) => x.skill === sk && x.enabled)));
+  const anyActive = [...active].some((sk) => personas.some((x) => x.skill === sk && x.enabled));
+  const circle = $("#mini-btn");
+  circle.classList.toggle("glow", anyActive);
+  circle.classList.toggle("thinking", anyActive);
+  if (anyActive) { lastActiveAt = Date.now(); circle.classList.remove("sleeping"); }
+  const miniRow = $("#mini-agents");
+  miniRow.replaceChildren();
+  for (const persona of personas) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `mini-agent${persona.enabled && active.has(persona.skill) ? " active" : ""}${persona.enabled ? "" : " disabled"}`;
+    b.title = `${persona.name} — ${persona.role}`;
+    b.innerHTML = avatarHtml(persona);
+    b.addEventListener("click", () => draftForPersona(persona));
+    miniRow.append(b);
+  }
 }
 
 function fingerprint(list: Card[]): string {
@@ -311,6 +336,13 @@ function fingerprint(list: Card[]): string {
 }
 
 function fallbackPoints(): string {
+  if (!cards.length) {
+    return [
+      "No BMAD output in this project yet — the board is empty.",
+      "Install the official BMAD packages, run bmad setup, and artifacts land here automatically.",
+      "Fastest path: the Set up BMAD… button above drafts the whole chain into chat.",
+    ].join("\n");
+  }
   const live = cards.filter((c) => c.status === "in-progress" || c.status === "review");
   const done = cards.filter((c) => c.stage === "done").length;
   const lines = [
@@ -332,8 +364,12 @@ async function loadKeyPoints(): Promise<void> {
     const stored = await host.storage.get(key);
     if (typeof stored === "string" && stored.trim()) text = stored;
   } catch { /* storage unavailable */ }
+  if (!text && exampleActive) text = fallbackPoints();
   if (!text) {
-    const summary = cards.map((c) => `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal})`).join("\n").slice(0, 3000);
+    const summary = cards.map((c) => {
+      const first = (contents.get(c.path) ?? "").split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+      return `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal}) — ${first.slice(0, 120)}`;
+    }).join("\n").slice(0, 3000);
     try {
       const r = await host.generate({
         prompt: `BMAD board state:\n${summary}\n\nWrite exactly 3 short key-point lines about where this project stands and what happens next. Plain text lines only, no headings.`,
@@ -347,8 +383,9 @@ async function loadKeyPoints(): Promise<void> {
     }
     void host.storage.set(key, text).catch(() => {});
   }
+  const points = text.split("\n").map((l) => l.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5);
   listEl.replaceChildren(
-    ...text.split("\n").map((l) => l.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5).map((l) => el("li", "", l)),
+    ...points.map((l, i) => el("li", i === 0 ? "kp-headline" : "", l)),
   );
   kindEl.textContent = ai ? "· AI" : "";
   section.hidden = false;
@@ -427,8 +464,14 @@ function renderBoard(): void {
       btn.append(el("span", "t", card.title));
       const meta = [`${card.kind}`, card.status !== "unknown" ? card.status : ""].filter(Boolean).join(" · ");
       btn.append(el("span", "muted small", meta));
-      if (card.tasksTotal > 0)
+      if (card.tasksTotal > 0) {
         btn.append(el("span", "muted small", `${card.tasksDone}/${card.tasksTotal} tasks`));
+        const bar = el("span", "progress");
+        const fill = el("span", "progress-fill");
+        fill.style.width = `${Math.round((card.tasksDone / card.tasksTotal) * 100)}%`;
+        bar.append(fill);
+        btn.append(bar);
+      }
       const snip = snippetFor(card);
       if (snip) btn.append(el("span", "muted small snippet", snip));
       const tagRow = el("span", "tag-row");
@@ -690,9 +733,9 @@ async function load(): Promise<void> {
       lastHasOutput = true;
       setupEl.textContent = "Example project — packaged dummy data. Clear it below for your real (empty) board.";
       $("#example-banner").hidden = false;
-      $("#keypoints").hidden = true;
       renderAgents();
       renderBoard();
+      void loadKeyPoints();
       return;
     }
   }
@@ -700,10 +743,17 @@ async function load(): Promise<void> {
   $("#example-banner").hidden = true;
   renderAgents();
   if (!board.setup.hasOutput && cards.length === 0) {
-    boardEl.replaceChildren(
-      el("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use “BMAD setup” above to draft the setup prompt in chat."),
-    );
-    $("#keypoints").hidden = true;
+    const emptyBox = el("div", "empty-box");
+    emptyBox.append(el("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use “Set up BMAD…” above to draft the setup prompt in chat."));
+    const showExample = el("button", "", "Show example") as HTMLButtonElement;
+    showExample.type = "button";
+    showExample.addEventListener("click", async () => {
+      try { await host.storage.set("example:dismissed", false); } catch { /* ignore */ }
+      void load();
+    });
+    emptyBox.append(showExample);
+    boardEl.replaceChildren(emptyBox);
+    void loadKeyPoints();
     return;
   }
   renderBoard();
@@ -767,9 +817,16 @@ function syncMiniLine(): void {
   $("#miniwin-line").textContent = exampleActive ? "Example board — clear it in the main panel for your real board." : `${cards.length} artifacts · ${live} in flight`;
   $("#miniwin-status").textContent = exampleActive ? "example" : "";
 }
-function openMini(): void { miniwin.hidden = false; miniCircle.hidden = true; syncMiniLine(); }
+function openMini(): void { miniwin.hidden = false; miniCircle.hidden = true; rootEl.classList.add("panel-collapsed"); syncMiniLine(); }
 function toCircle(): void { miniwin.hidden = true; miniCircle.hidden = false; syncMiniLine(); }
-function closeMini(): void { miniwin.hidden = true; miniCircle.hidden = true; }
+function closeMini(): void { miniwin.hidden = true; miniCircle.hidden = true; rootEl.classList.remove("panel-collapsed"); }
+$("#miniwin-expand").addEventListener("click", closeMini);
+setInterval(() => {
+  if (!miniCircle.classList.contains("thinking") && Date.now() - lastActiveAt > 60000) {
+    miniCircle.classList.add("sleeping");
+    setTimeout(() => miniCircle.classList.remove("sleeping"), 6500);
+  }
+}, 5000);
 $("#popout").addEventListener("click", openMini);
 $("#minimize").addEventListener("click", toCircle);
 miniCircle.addEventListener("click", openMini);

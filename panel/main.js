@@ -6011,7 +6011,7 @@ Please report this to https://github.com/markedjs/marked.`;
     },
     {
       path: "_bmad-output/implementation-artifacts/sprint-status.yaml",
-      content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n"
+      content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n  2-1-billing: backlog\n"
     },
     {
       path: "_bmad-output/implementation-artifacts/1-1-login.md",
@@ -6020,6 +6020,14 @@ Please report this to https://github.com/markedjs/marked.`;
     {
       path: "_bmad-output/implementation-artifacts/1-2-search.md",
       content: "# Story 1.2 Search\n\n- [x] Index\n- [ ] Results UI\n"
+    },
+    {
+      path: "_bmad-output/implementation-artifacts/2-1-billing.md",
+      content: "# Story 2.1 Billing\n\n- [ ] Checkout\n- [ ] Receipts\n- [ ] Webhooks\n"
+    },
+    {
+      path: "_bmad-output/implementation-artifacts/qa-test-plan.md",
+      content: "# Example QA Test Plan\n\nRelease gate checks for the demo board.\n"
     }
   ];
   function parseFrontmatter(content) {
@@ -6170,7 +6178,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.1.11";
+  var VERSION = "1.2.0";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
   var STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
@@ -6278,16 +6286,22 @@ Please report this to https://github.com/markedjs/marked.`;
   <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
-<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>${MONKEY}</button>
+<button id="mini-btn" type="button" class="mini-circle" title="Restore MadChamber mini window" hidden>
+  <span class="mini-bulb" aria-hidden="true">\u{1F4A1}</span>
+  <span class="mini-zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>
+  ${MONKEY}
+</button>
 <div id="miniwin" class="miniwin glass" hidden>
   <div class="miniwin-head" id="miniwin-head">
     <span class="miniwin-ape">${MONKEY}</span><strong>Penny's Mad Chamber</strong><span id="miniwin-status" class="muted small"></span>
     <span class="miniwin-spacer"></span>
+    <button type="button" class="expand-pill" id="miniwin-expand" title="Expand back to full panel">\u2039\u203A</button>
     <button type="button" class="icon-btn miniwin-min" title="Minimize to ape circle">${GLYPH.minus}</button>
     <button type="button" class="icon-btn miniwin-close" title="Close">${GLYPH.x}</button>
   </div>
   <div class="miniwin-body">
     <p id="miniwin-line" class="muted small">Board summary loads in panel.</p>
+    <div id="mini-agents" class="mini-agents"></div>
     <div class="row"><input id="mini-goal" placeholder="What do you want to change?" /><button type="button" id="mini-send" class="primary">Send</button></div>
     <div class="row wrap">
       <button type="button" data-mini="annoyed">Just build it</button>
@@ -6403,6 +6417,20 @@ ${prefs.custom.trim()}`;
     if (lastAgentSkill) active2.add(lastAgentSkill);
     return active2;
   }
+  function draftForPersona(persona) {
+    if (!persona.enabled) {
+      void host.toast({ kind: "info", message: `${persona.name} is off \u2014 drafting with Penny (chief) instead.` });
+      const wf2 = WORKFLOWS.find((w) => w.id === "fast-lane");
+      void draft(wf2.prompt, "bmad");
+      return;
+    }
+    const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
+    const wf = WORKFLOWS.find((w) => w.id === wfId);
+    void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).
+
+`, persona.skill);
+  }
+  var lastActiveAt = Date.now();
   function renderAgents() {
     const row = $2("#agent-row");
     row.replaceChildren();
@@ -6415,22 +6443,28 @@ ${prefs.custom.trim()}`;
       chip.title = persona.enabled ? `${persona.name} \u2014 ${persona.role} (${persona.skill}) \xB7 ${persona.pronouns} \xB7 click to draft its workflow` : `${persona.name} is off \u2014 click to draft with the bmad chief instead`;
       chip.innerHTML = avatarHtml(persona);
       chip.append(el2("span", "agent-name", persona.name));
-      chip.addEventListener("click", () => {
-        if (!persona.enabled) {
-          void host.toast({ kind: "info", message: `${persona.name} is off \u2014 drafting with bmad chief instead.` });
-          const wf2 = WORKFLOWS.find((w) => w.id === "fast-lane");
-          void draft(wf2.prompt, "bmad");
-          return;
-        }
-        const wfId = Object.entries(WORKFLOW_AGENT).find(([, sk]) => sk === persona.skill)?.[0];
-        const wf = WORKFLOWS.find((w) => w.id === wfId);
-        void draft(wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).
-
-`, persona.skill);
-      });
+      chip.addEventListener("click", () => draftForPersona(persona));
       row.append(chip);
     }
-    $2("#mini-btn").classList.toggle("glow", [...active2].some((sk) => personas.some((x2) => x2.skill === sk && x2.enabled)));
+    const anyActive = [...active2].some((sk) => personas.some((x2) => x2.skill === sk && x2.enabled));
+    const circle = $2("#mini-btn");
+    circle.classList.toggle("glow", anyActive);
+    circle.classList.toggle("thinking", anyActive);
+    if (anyActive) {
+      lastActiveAt = Date.now();
+      circle.classList.remove("sleeping");
+    }
+    const miniRow = $2("#mini-agents");
+    miniRow.replaceChildren();
+    for (const persona of personas) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `mini-agent${persona.enabled && active2.has(persona.skill) ? " active" : ""}${persona.enabled ? "" : " disabled"}`;
+      b.title = `${persona.name} \u2014 ${persona.role}`;
+      b.innerHTML = avatarHtml(persona);
+      b.addEventListener("click", () => draftForPersona(persona));
+      miniRow.append(b);
+    }
   }
   function fingerprint(list) {
     let h2 = 0;
@@ -6439,6 +6473,13 @@ ${prefs.custom.trim()}`;
     return h2.toString(16);
   }
   function fallbackPoints() {
+    if (!cards.length) {
+      return [
+        "No BMAD output in this project yet \u2014 the board is empty.",
+        "Install the official BMAD packages, run bmad setup, and artifacts land here automatically.",
+        "Fastest path: the Set up BMAD\u2026 button above drafts the whole chain into chat."
+      ].join("\n");
+    }
     const live = cards.filter((c) => c.status === "in-progress" || c.status === "review");
     const done = cards.filter((c) => c.stage === "done").length;
     const lines = [
@@ -6460,8 +6501,12 @@ ${prefs.custom.trim()}`;
       if (typeof stored === "string" && stored.trim()) text2 = stored;
     } catch {
     }
+    if (!text2 && exampleActive) text2 = fallbackPoints();
     if (!text2) {
-      const summary = cards.map((c) => `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal})`).join("\n").slice(0, 3e3);
+      const summary = cards.map((c) => {
+        const first = (contents.get(c.path) ?? "").split("\n").map((l3) => l3.trim()).find(Boolean) ?? "";
+        return `${c.stage}/${c.kind} ${c.title} (${c.status}, tasks ${c.tasksDone}/${c.tasksTotal}) \u2014 ${first.slice(0, 120)}`;
+      }).join("\n").slice(0, 3e3);
       try {
         const r = await host.generate({
           prompt: `BMAD board state:
@@ -6479,8 +6524,9 @@ Write exactly 3 short key-point lines about where this project stands and what h
       void host.storage.set(key, text2).catch(() => {
       });
     }
+    const points = text2.split("\n").map((l3) => l3.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5);
     listEl.replaceChildren(
-      ...text2.split("\n").map((l3) => l3.replace(/^[-•\s]+/, "").trim()).filter(Boolean).slice(0, 5).map((l3) => el2("li", "", l3))
+      ...points.map((l3, i) => el2("li", i === 0 ? "kp-headline" : "", l3))
     );
     kindEl.textContent = ai ? "\xB7 AI" : "";
     section.hidden = false;
@@ -6557,8 +6603,14 @@ Write exactly 3 short key-point lines about where this project stands and what h
         btn.append(el2("span", "t", card.title));
         const meta = [`${card.kind}`, card.status !== "unknown" ? card.status : ""].filter(Boolean).join(" \xB7 ");
         btn.append(el2("span", "muted small", meta));
-        if (card.tasksTotal > 0)
+        if (card.tasksTotal > 0) {
           btn.append(el2("span", "muted small", `${card.tasksDone}/${card.tasksTotal} tasks`));
+          const bar = el2("span", "progress");
+          const fill = el2("span", "progress-fill");
+          fill.style.width = `${Math.round(card.tasksDone / card.tasksTotal * 100)}%`;
+          bar.append(fill);
+          btn.append(bar);
+        }
         const snip = snippetFor(card);
         if (snip) btn.append(el2("span", "muted small snippet", snip));
         const tagRow = el2("span", "tag-row");
@@ -6854,9 +6906,9 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
         lastHasOutput = true;
         setupEl.textContent = "Example project \u2014 packaged dummy data. Clear it below for your real (empty) board.";
         $2("#example-banner").hidden = false;
-        $2("#keypoints").hidden = true;
         renderAgents();
         renderBoard();
+        void loadKeyPoints();
         return;
       }
     }
@@ -6864,10 +6916,20 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
     $2("#example-banner").hidden = true;
     renderAgents();
     if (!board.setup.hasOutput && cards.length === 0) {
-      boardEl.replaceChildren(
-        el2("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use \u201CBMAD setup\u201D above to draft the setup prompt in chat.")
-      );
-      $2("#keypoints").hidden = true;
+      const emptyBox = el2("div", "empty-box");
+      emptyBox.append(el2("p", "empty", "No _bmad-output/ or BMAD docs in this project. Use \u201CSet up BMAD\u2026\u201D above to draft the setup prompt in chat."));
+      const showExample = el2("button", "", "Show example");
+      showExample.type = "button";
+      showExample.addEventListener("click", async () => {
+        try {
+          await host.storage.set("example:dismissed", false);
+        } catch {
+        }
+        void load();
+      });
+      emptyBox.append(showExample);
+      boardEl.replaceChildren(emptyBox);
+      void loadKeyPoints();
       return;
     }
     renderBoard();
@@ -6947,6 +7009,7 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
   function openMini() {
     miniwin.hidden = false;
     miniCircle.hidden = true;
+    rootEl.classList.add("panel-collapsed");
     syncMiniLine();
   }
   function toCircle() {
@@ -6957,7 +7020,15 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
   function closeMini() {
     miniwin.hidden = true;
     miniCircle.hidden = true;
+    rootEl.classList.remove("panel-collapsed");
   }
+  $2("#miniwin-expand").addEventListener("click", closeMini);
+  setInterval(() => {
+    if (!miniCircle.classList.contains("thinking") && Date.now() - lastActiveAt > 6e4) {
+      miniCircle.classList.add("sleeping");
+      setTimeout(() => miniCircle.classList.remove("sleeping"), 6500);
+    }
+  }, 5e3);
   $2("#popout").addEventListener("click", openMini);
   $2("#minimize").addEventListener("click", toCircle);
   miniCircle.addEventListener("click", openMini);

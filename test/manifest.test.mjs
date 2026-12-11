@@ -28,6 +28,8 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.ok(!iconSvg.includes("<mask"), "icon glyph has no mask element");
   assert.ok(readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8").includes("M8 0C3.58 0 0 3.58 0 8c0"), "official GitHub mark in star button");
   assert.ok(panelHtml.includes("prefers-reduced-transparency"), "reduced-transparency fallback");
+  assert.ok(panelHtml.includes("jetbrains-mono-variable.ttf"), "single variable font file");
+  assert.ok(!panelHtml.includes("jetbrains-mono-latin"), "no per-weight font files");
   // Footer version in panel must match package version.
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
   assert.ok(panelSrc.includes(`const VERSION = "${pkg.version}"`), "panel VERSION sync");

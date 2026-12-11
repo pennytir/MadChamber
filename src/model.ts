@@ -181,7 +181,7 @@ export const EXAMPLE_FILES: BmadFile[] = [
   },
   {
     path: "_bmad-output/implementation-artifacts/sprint-status.yaml",
-    content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n",
+    content: "development_status:\n  1-1-login: done\n  1-2-search: in-progress\n  2-1-billing: backlog\n",
   },
   {
     path: "_bmad-output/implementation-artifacts/1-1-login.md",
@@ -190,6 +190,14 @@ export const EXAMPLE_FILES: BmadFile[] = [
   {
     path: "_bmad-output/implementation-artifacts/1-2-search.md",
     content: "# Story 1.2 Search\n\n- [x] Index\n- [ ] Results UI\n",
+  },
+  {
+    path: "_bmad-output/implementation-artifacts/2-1-billing.md",
+    content: "# Story 2.1 Billing\n\n- [ ] Checkout\n- [ ] Receipts\n- [ ] Webhooks\n",
+  },
+  {
+    path: "_bmad-output/implementation-artifacts/qa-test-plan.md",
+    content: "# Example QA Test Plan\n\nRelease gate checks for the demo board.\n",
   },
 ];
 
