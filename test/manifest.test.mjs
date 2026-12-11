@@ -11,6 +11,10 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.equal(oc.id, "madchamber");
   assert.equal(oc.contributes.panel.entry, "panel/index.html");
   assert.deepEqual([...oc.contributes.capabilities].sort(), ["files", "model", "prompt"]);
+  // Panel follows the host theme: no hard-coded red accent tokens.
+  const panelHtml = readFileSync(new URL("../panel/index.html", import.meta.url), "utf8");
+  assert.ok(!panelHtml.includes("e5534b") && !panelHtml.includes("--oc-error"), "theme-native colors only");
+  assert.ok(panelHtml.includes("--oc-primary-text"), "accent derives from host theme");
   // Footer version in panel must match package version.
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
   assert.ok(panelSrc.includes(`const VERSION = "${pkg.version}"`), "panel VERSION sync");
