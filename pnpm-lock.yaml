@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@openchamber/sdk':
-        specifier: 2.7.3
-        version: 2.7.3
+        specifier: 2.9.0
+        version: 2.9.0
       dompurify:
         specifier: ^3.5.1
         version: 3.5.1
@@ -186,8 +186,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@openchamber/sdk@2.7.3':
-    resolution: {integrity: sha512-SLsmUY+lDYQ44V8oHJlObWY3yHtJhfW6mtwMBqKKoD3dHDxIgBjR24Ts1tXNo1RDS6RFkW2yJgkQf3J6smvTyA==}
+  '@openchamber/sdk@2.9.0':
+    resolution: {integrity: sha512-BqyRu5Xt75OGx8sg+ivKv4k68pXcNJUqr6ds6VA1BQYxDWC5JmXrVLMLYZwmXc+Elroee6A34SOh7QNZU/sEzA==}
     hasBin: true
 
   '@types/node@22.20.8':
@@ -300,7 +300,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@openchamber/sdk@2.7.3':
+  '@openchamber/sdk@2.9.0':
     dependencies:
       zod: 4.6.7
 
