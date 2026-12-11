@@ -76,7 +76,7 @@ async function draft(prompt: string): Promise<void> {
 async function walk(host: HostClient): Promise<BmadFile[]> {
   const files: BmadFile[] = [];
   const queue: { path: string; depth: number }[] = SCAN_ROOTS.map((p) => ({ path: p, depth: 0 }));
-  const seen = new Set<string>();
+  const seen = new Set<string>(SCAN_ROOTS);
   while (queue.length && files.length < 250) {
     const { path, depth } = queue.shift()!;
     let entries;

@@ -74,6 +74,11 @@ test("parsers are conservative on junk", () => {
   assert.equal(kindOf("_bmad-output/implementation-artifacts/2-3-pay.md"), "story");
 });
 
+test("duplicate paths from overlapping scan roots collapse to one card", () => {
+  const f = { path: "docs/prd.md", content: "# PRD\n" };
+  assert.equal(buildBoard([f, f]).cards.length, 1);
+});
+
 test("every workflow names a real BMAD v7 skill", () => {
   const skills = new Set([
     "bmad", "bmad-build", "bmad-build-auto", "bmad-code-review", "bmad-retrospective",

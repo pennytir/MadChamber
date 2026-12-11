@@ -5966,7 +5966,10 @@ Please report this to https://github.com/markedjs/marked.`;
     const sprintFile = files.find((f) => kindOf(f.path) === "sprint");
     const sprint = sprintFile ? parseSprintStatus(sprintFile.content) : {};
     const cards2 = [];
+    const seenPaths = /* @__PURE__ */ new Set();
     for (const f of files) {
+      if (seenPaths.has(f.path)) continue;
+      seenPaths.add(f.path);
       if (!/\.(md|ya?ml)$/i.test(f.path)) continue;
       const kind = kindOf(f.path);
       const fm = parseFrontmatter(f.content);
@@ -6060,7 +6063,7 @@ Please report this to https://github.com/markedjs/marked.`;
   async function walk(host2) {
     const files = [];
     const queue = SCAN_ROOTS.map((p) => ({ path: p, depth: 0 }));
-    const seen = /* @__PURE__ */ new Set();
+    const seen = new Set(SCAN_ROOTS);
     while (queue.length && files.length < 250) {
       const { path, depth } = queue.shift();
       let entries2;

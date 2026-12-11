@@ -222,7 +222,10 @@ export function buildBoard(files: BmadFile[]): Board {
   const sprintFile = files.find((f) => kindOf(f.path) === "sprint");
   const sprint = sprintFile ? parseSprintStatus(sprintFile.content) : {};
   const cards: Card[] = [];
+  const seenPaths = new Set<string>();
   for (const f of files) {
+    if (seenPaths.has(f.path)) continue;
+    seenPaths.add(f.path);
     if (!/\.(md|ya?ml)$/i.test(f.path)) continue;
     const kind = kindOf(f.path);
     const fm = parseFrontmatter(f.content);
