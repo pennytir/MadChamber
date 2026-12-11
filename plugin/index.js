@@ -9,7 +9,7 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v5";
+const AGENT_VERSION = "madchamber-agent v6";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
@@ -376,6 +376,41 @@ tools.push({
     } catch (e) {
       const out = `${e?.stdout || ""}\n${e?.stderr || ""}`.slice(-2000);
       return { content: `BMAD install failed (${cmd}): ${String(e?.message || e).slice(0, 300)}\n${prereq}\n\n${out}` };
+    }
+  },
+});
+
+
+tools.push({
+  name: "madchamber_update_bmad",
+  description: "Update an existing BMAD install in a project to the latest official packages (npx bmad-method update, headless). Defaults: module `method`, tool target `opencode`. Previews with dryRun=true. After updating, refresh with bmad setup (madchamber-setup skill) so _bmad/ matches new skills, then verify with madchamber_status.",
+  input: {
+    type: "object",
+    properties: {
+      directory: { type: "string", description: "Project directory (defaults to cwd)" },
+      modules: { type: "string", description: "BMAD module codes (default method)" },
+      tool: { type: "string", description: "Coding-agent target id (default opencode)" },
+      dryRun: { type: "boolean" },
+      timeoutMs: { type: "number", description: "Default 600000" },
+    },
+  },
+  async execute(input) {
+    const { execFile } = await nimports();
+    const dir = input?.directory || process.cwd();
+    const modules = String(input?.modules || "method");
+    const tool = String(input?.tool || "opencode");
+    const args = ["-y", "bmad-method", "update", "-m", modules, "-t", tool, "-y", "--no-telemetry"];
+    const cmd = `npx ${args.join(" ")}`;
+    let hasNpx = true;
+    try { await execFile("npx", ["--version"], { cwd: dir, timeout: 20000 }); } catch { hasNpx = false; }
+    if (input?.dryRun) return { content: `dry run — would run in ${dir}:\n${cmd}\nprereq: npx ${hasNpx ? "found" : "MISSING (install Node 22+)"}` };
+    if (!hasNpx) return { content: `Cannot update BMAD: npx missing (install Node 22+ first).\n${cmd}` };
+    try {
+      const timeout = Number(input?.timeoutMs) > 0 ? Number(input.timeoutMs) : 600000;
+      const { stdout, stderr } = await execFile("npx", args, { cwd: dir, timeout, maxBuffer: 8 * 1024 * 1024 });
+      return { content: `BMAD update finished in ${dir} (${cmd}).\n\n${`${stdout}\n${stderr}`.slice(-3000)}\nNext: run bmad setup to refresh _bmad/, then madchamber_status.` };
+    } catch (e) {
+      return { content: `BMAD update failed (${cmd}): ${String(e?.message || e).slice(0, 300)}\n\n${`${e?.stdout || ""}\n${e?.stderr || ""}`.slice(-2000)}` };
     }
   },
 });

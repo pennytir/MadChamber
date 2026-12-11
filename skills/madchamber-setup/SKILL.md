@@ -19,3 +19,15 @@ npx bmad-method install -y
 4. Re-run `madchamber_status`. Board should now find `_bmad-output/`.
    Never overwrite an existing `_bmad-output/` — if upgrading from BMad v6,
    back it up (or commit it) first and let `bmad setup` propose migration.
+
+## Update an existing install
+
+Prefer the `madchamber_update_bmad` tool (official `npx bmad-method update`,
+headless, dry-run preview). Manual equivalent:
+
+```sh
+npx bmad-method update -m method -t opencode -y
+```
+
+Then run `bmad setup` again to refresh `_bmad/`, and `madchamber_status` to
+confirm the board still parses. Back up `_bmad-output/` before major jumps.

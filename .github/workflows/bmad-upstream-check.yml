@@ -1,0 +1,57 @@
+name: BMAD upstream check
+
+# Dependabot has no BMAD ecosystem (BMAD skills are a git repo, not npm/pip
+# packages), so this scheduled workflow does the equivalent job for the BMAD
+# version MadChamber targets: when bmad-code-org/BMAD-METHOD moves, open a PR
+# bumping BMAD_PIN for human review of skill-name and workflow changes.
+# For end-user projects, the madchamber_update_bmad plugin tool runs the
+# official installer update instead. npm/GitHub-Actions deps remain on
+# Dependabot (.github/dependabot.yml).
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    name: Check BMAD upstream
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare upstream BMAD-METHOD with BMAD_PIN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pinned_version=$(grep '^version=' BMAD_PIN | cut -d= -f2)
+          pinned_sha=$(grep '^sha=' BMAD_PIN | cut -d= -f2)
+          latest_version=$(gh release view --repo bmad-code-org/BMAD-METHOD --json tagName -q .tagName | sed 's/^v//')
+          latest_sha=$(gh api repos/bmad-code-org/BMAD-METHOD/commits/main --jq .sha)
+          echo "pinned:  v${pinned_version} ${pinned_sha}"
+          echo "latest:  v${latest_version} ${latest_sha}"
+          if [ "$pinned_version" = "$latest_version" ] && [ "$pinned_sha" = "$latest_sha" ]; then
+            echo "BMAD upstream unchanged — nothing to do."
+            exit 0
+          fi
+          branch="bmad-upstream-auto"
+          if gh pr list --head "$branch" --state open --json number -q '.[0].number' | grep -q .; then
+            echo "PR for $branch already open — skipping."
+            exit 0
+          fi
+          printf 'version=%s\nsha=%s\n' "$latest_version" "$latest_sha" > BMAD_PIN
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add BMAD_PIN
+          git commit -m "chore(bmad): track upstream BMAD-METHOD v${latest_version}"
+          git push origin "$branch"
+          gh pr create --head "$branch" --title "chore(bmad): upstream BMAD-METHOD v${pinned_version} -> v${latest_version}" --body "Auto-detected upstream move (Dependabot has no BMAD ecosystem; this workflow is the equivalent for the pinned BMAD version).
+
+          - Compare: https://github.com/bmad-code-org/BMAD-METHOD/compare/${pinned_sha}...${latest_sha}
+          - Review skill renames/additions under skills/ upstream, then update MadChamber skills, prompts, and GLOSSARY terms if names changed.
+          - After merge, bump the MadChamber version if packaged skills or workflows changed."

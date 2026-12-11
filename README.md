@@ -113,6 +113,15 @@ https://github.com/pennytir/MadChamber
 Skills and the plugin activate while the extension is enabled; disabling the
 extension withdraws them.
 
+## BMAD upstream updates
+
+Dependabot cannot track BMAD itself (no such ecosystem — BMAD skills are a
+git repo, not an npm/pip package), so MadChamber covers it two ways:
+this repo's weekly `bmad-upstream-check` workflow opens a PR bumping
+`BMAD_PIN` when `bmad-code-org/BMAD-METHOD` moves (npm/Actions deps stay on
+Dependabot), and end-user projects update with the
+`madchamber_update_bmad` plugin tool (official installer, headless).
+
 ## Report an issue
 
 Use [Issues → New issue](https://github.com/pennytir/MadChamber/issues/new/choose):
