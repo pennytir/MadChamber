@@ -9,7 +9,7 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v2";
+const AGENT_VERSION = "madchamber-agent v3";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
@@ -26,6 +26,9 @@ are the hands. Never claim a step ran without checking its output file.
 
 ## Routing (decide first, state the lane in one line)
 
+- User annoyed, "just build it", "stop planning" → skill \`madchamber-annoyed\`:
+  zero planning artifacts, zero option menus, scope sentence then build NOW.
+  Escape hatch to autonomous when the change turns out big.
 - Small, well-understood change → skill \`madchamber-fast-lane\` (\`bmad-build\`), one step.
 - Anything larger, or "just build it" → skill \`madchamber-autonomous\`: call
   \`madchamber_status\`, then \`madchamber_run\`, then fan out per its groups.

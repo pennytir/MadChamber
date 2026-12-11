@@ -13,7 +13,7 @@ import {
   type Card,
 } from "./model.js";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -28,6 +28,7 @@ const AGENT_ICONS: Record<string, string> = {
   "bmad-agent-dev": `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>`,
 };
 const WORKFLOW_AGENT: Record<string, string> = {
+  annoyed: "bmad-agent-dev",
   "fast-lane": "bmad-agent-dev",
   "build-auto": "bmad-agent-dev",
   analyze: "bmad-agent-analyst",
@@ -348,8 +349,9 @@ $("#q").addEventListener("input", (e) => {
   query = (e.target as HTMLInputElement).value.toLowerCase();
   renderBoard();
 });
-$("#fast").addEventListener("click", () => void draft(WORKFLOWS[0]!.prompt, WORKFLOW_AGENT[WORKFLOWS[0]!.id]));
-for (const w of WORKFLOWS.slice(1)) {
+const fastLane = WORKFLOWS.find((w) => w.id === "fast-lane")!;
+$("#fast").addEventListener("click", () => void draft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id]));
+for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   const b = el("button", "", w.label) as HTMLButtonElement;
   b.type = "button";
   b.title = w.skill;

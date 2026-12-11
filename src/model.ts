@@ -47,6 +47,13 @@ export const AGENTS = [
 export type Workflow = { id: string; label: string; skill: string; prompt: string };
 export const WORKFLOWS: Workflow[] = [
   {
+    id: "annoyed",
+    label: "Annoyed: just build it",
+    skill: "madchamber-annoyed",
+    prompt:
+      "Use the madchamber-annoyed skill. Skip ALL planning — no brief, PRD, architecture, epics, no option menus. Scope in one sentence, build it now:\n\n",
+  },
+  {
     id: "fast-lane",
     label: "Fast Lane build",
     skill: "bmad-build",

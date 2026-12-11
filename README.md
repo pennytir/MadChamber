@@ -56,6 +56,7 @@ Enabling MadChamber delivers these skills to every agent in OpenChamber
 | Skill | Action |
 | --- | --- |
 | `madchamber-autonomous` | Full autonomous run with swarm fan-out |
+| `madchamber-annoyed` | Skip ALL planning — just build it |
 | `madchamber-fast-lane` | `bmad-build` for small changes |
 | `madchamber-analyze` | Mary — brief/research (Analysis) |
 | `madchamber-plan` | John — PRD (Planning) |

@@ -42,7 +42,7 @@ test("setup installs a picker-visible global madchamber agent (mode: all) with r
     assert.match(md, /^---\nname: madchamber\n/);
     assert.match(md, /mode: all/);
     assert.match(md, /icon: "🐵"/);
-    for (const s of ["madchamber-autonomous", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
+    for (const s of ["madchamber-autonomous", "madchamber-annoyed", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
       assert.ok(md.includes(s), s);
     // Packaged skills mirrored into global skills dir ($ menu source).
     const skill = await readFile(join(skillsDir, "madchamber-autonomous", "SKILL.md"), "utf8");
@@ -50,7 +50,7 @@ test("setup installs a picker-visible global madchamber agent (mode: all) with r
     const tool = registered().find((t) => t.name === "madchamber_install_agent");
     const { content } = await tool.execute({}, {});
     assert.match(content, /madchamber\.md/);
-    assert.match(content, /skills installed \(11\)/);
+    assert.match(content, /skills installed \(12\)/);
   } finally {
     if (prevAgents === undefined) delete process.env.MADCHAMBER_AGENTS_DIR;
     else process.env.MADCHAMBER_AGENTS_DIR = prevAgents;
