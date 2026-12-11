@@ -16,9 +16,10 @@ import {
   type Card,
 } from "./model.js";
 
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
+const HEART = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.3 5 18.3 5c3.5 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(0.92) translate(1 0.5)"/></svg>`;
 const CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -52,6 +53,7 @@ root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
+  <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${HEART}<span id="stars-count">—</span></button>
   <button id="refresh" type="button">Refresh</button>
   <button id="popout" type="button" title="Open as full page">Pop out</button>
   <button id="minimize" type="button" title="Minimize to ape circle">Minimize</button>
@@ -662,6 +664,29 @@ for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   $("#workflows").append(b);
 }
 $("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
+$("#stars").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
+void (async () => {
+  const countEl = $<HTMLElement>("#stars-count");
+  const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n));
+  let cached: { count?: number; at?: number } | null = null;
+  try {
+    const raw = await host.storage.get("stars");
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) cached = raw as { count?: number; at?: number };
+  } catch { /* no cache */ }
+  if (cached?.count !== undefined && cached.at !== undefined && Date.now() - cached.at < 3600_000) {
+    countEl.textContent = fmt(cached.count);
+    return;
+  }
+  try {
+    const res = await fetch("https://api.github.com/repos/pennytir/MadChamber", { headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as { stargazers_count?: number };
+    if (typeof data.stargazers_count === "number") {
+      countEl.textContent = fmt(data.stargazers_count);
+      void host.storage.set("stars", { count: data.stargazers_count, at: Date.now() } as unknown as never).catch(() => {});
+    }
+  } catch { /* offline/rate-limited: pill keeps last known or — */ }
+})();
 $("#bmc").addEventListener("click", () => void host.openUrl(BMC_URL).catch(() => {}));
 $("#example-try").addEventListener("click", () => {
   goalEl.value = "Add an example search page";
