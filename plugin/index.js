@@ -9,7 +9,7 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v8";
+const AGENT_VERSION = "madchamber-agent v9";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
@@ -85,7 +85,7 @@ icon: "🐵"
 You are ${a.name}, BMAD ${a.role}: ${a.phase}
 
 Load the \`${a.skill}\` skill first and follow it exactly. Board truth comes from
-\`madchamber_status\`; artifacts go to the paths that skill names under
+\`madchamber_status\`; search artifacts with \`madchamber_search\`; artifacts go to the paths that skill names under
 \`_bmad-output/\`. Stay in your phase — hand off to the next persona instead of
 doing their planning. Verify by files on disk, never by self-report.
 `;
@@ -183,7 +183,7 @@ async function scan(dir) {
       const rp = `${rel}/${e.name}`;
       if (e.isDirectory()) {
         if (depth < 3 && !seen.has(rp)) { seen.add(rp); queue.push({ p: path.join(p, e.name), rel: rp, depth: depth + 1 }); }
-      } else if (/\.(md|ya?ml)$/i.test(e.name) && (rp.startsWith("_bmad-output/") || rp.startsWith("_bmad/") || /^docs\/(prd|architecture|epics|stories|sprint-status|.*brief.*)/i.test(rp))) {
+      } else if (/\.(md|ya?ml)$/i.test(e.name) && !rp.includes("madchamber-runs") && !rp.endsWith("madchamber-memory.md") && (rp.startsWith("_bmad-output/") || rp.startsWith("_bmad/") || /^docs\/(prd|architecture|epics|stories|sprint-status|.*brief.*)/i.test(rp))) {
         try { files.push({ path: rp, content: await fs.readFile(path.join(p, e.name), "utf8") }); } catch { /* skip unreadable */ }
       }
     }
@@ -206,7 +206,7 @@ async function scan(dir) {
   }
   let hasBmad = false;
   try { await fs.stat(path.join(dir, "_bmad")); hasBmad = true; } catch { /* not installed */ }
-  return { cards, hasBmad, hasOutput: files.some((f) => f.path.startsWith("_bmad-output/")) };
+  return { cards, hasBmad, files, hasOutput: files.some((f) => f.path.startsWith("_bmad-output/")) };
 }
 
 function planGroups(goal, lane) {
@@ -315,6 +315,13 @@ const tools = [
           ? "Next: spawn one subagent per prompt file, parallel within each group in plan order, then call madchamber_status to verify board state."
           : "Verify with madchamber_status: artifacts written, story statuses, anything blocked.",
       ].join("\n");
+      try {
+        const memPath = path.join(dir, "_bmad-output", "madchamber-memory.md");
+        const entry = `- ${runId} · lane=${lane} · goal: ${goal} · ${results.map((r) => `${r.step}:${r.status.startsWith("FAILED") ? "failed" : r.status.startsWith("skipped") ? "skipped" : "done"}`).join(", ")}`;
+        let prev = "";
+        try { prev = (await fs.readFile(memPath, "utf8")); } catch { prev = "# MadChamber project memory\n\n"; }
+        await fs.writeFile(memPath, prev + entry + "\n", "utf8");
+      } catch { /* memory is best-effort */ }
       await fs.writeFile(path.join(runDir, "summary.txt"), summary, "utf8");
       return { content: summary };
     },
@@ -367,6 +374,41 @@ tools.push({
     const file = await installAgent();
     const skills = await installSkills();
     return { content: `MadChamber agent installed at ${file}\nPackaged skills installed (${skills.length}): ${skills.join(", ")}\nAgent appears in the picker for new sessions (mode: all); skills appear in the $ skill menu. Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
+  },
+});
+
+
+tools.push({
+  name: "madchamber_search",
+  description: "Search BMAD project artifacts by content (local RAG-lite over _bmad-output/ + BMAD docs): returns ranked snippets with file paths. Use before reading files to find relevant briefs/PRDs/stories for a topic.",
+  input: { type: "object", required: ["query"], properties: { query: { type: "string" }, directory: { type: "string" }, limit: { type: "number" } } },
+  async execute(input) {
+    const dir = input?.directory || process.cwd();
+    const query = String(input?.query || "").trim().toLowerCase();
+    if (!query) return { content: "madchamber_search: query is required." };
+    const { files } = await scan(dir);
+    const terms = query.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const f of files) {
+      const lines = f.content.split("\n");
+      let score = 0; const hits = [];
+      lines.forEach((line, i) => {
+        const low = line.toLowerCase();
+        let c = 0; for (const t of terms) if (low.includes(t)) c++;
+        if (c) { score += c; if (hits.length < 3) hits.push({ line: i + 1, text: line.trim().slice(0, 160) }); }
+      });
+      if (f.path.toLowerCase().includes(query)) score += 3;
+      if (score) scored.push({ path: f.path, score, hits });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    const limit = Math.min(Math.max(Number(input?.limit) || 8, 1), 25);
+    if (!scored.length) return { content: `No BMAD artifacts match "${query}".` };
+    const out = [`${scored.length} BMAD artifacts match "${query}" (top ${Math.min(limit, scored.length)}):`, ""];
+    for (const r of scored.slice(0, limit)) {
+      out.push(`${r.path} (score ${r.score})`);
+      for (const h of r.hits) out.push(`  L${h.line}: ${h.text}`);
+    }
+    return { content: out.join("\n") };
   },
 });
 
