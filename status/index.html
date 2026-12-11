@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Penny's Mad Chamber</title>
+    <style>
+      :root {
+        color: var(--oc-fg);
+        font-family: var(--oc-font, system-ui, sans-serif);
+        --mc-accent: var(--oc-primary-text, var(--oc-fg));
+        --mc-accent-soft: color-mix(in srgb, var(--oc-primary-text, var(--oc-fg)) 13%, transparent);
+        --mc-edge: color-mix(in srgb, var(--oc-fg) 16%, transparent);
+      }
+      body { margin: 0; padding: 8px 10px 10px; display: grid; gap: 8px; }
+      #root { visibility: hidden; display: grid; gap: 8px; }
+      .head { display: flex; align-items: center; gap: 8px; }
+      .head .brand { width: 28px; height: 28px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--mc-accent-soft); border: 1.5px solid var(--mc-edge); flex: none; }
+      .head .brand svg { width: 100%; height: 100%; display: block; }
+      .head strong { font-family: "JetBrains Mono", var(--oc-font, system-ui, sans-serif); font-weight: 800; font-size: 0.85rem; }
+      .muted { color: var(--oc-muted, #a0a9b1); font-size: 0.75rem; margin: 0; }
+      .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .agents { display: flex; gap: 5px; flex-wrap: wrap; }
+      .agents button { width: 30px; height: 30px; padding: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; border: 1.5px solid var(--mc-edge); background: var(--oc-elevated, transparent); cursor: pointer; }
+      .agents button svg { width: 100%; height: 100%; }
+      .agents button.active { border-color: var(--mc-accent); box-shadow: 0 0 8px var(--mc-accent-soft); }
+      .agents button.disabled { opacity: 0.4; }
+      input, button { font: inherit; border-radius: 999px; border: 1.5px solid var(--mc-edge); background: var(--oc-bg); color: inherit; padding: 6px 12px; cursor: pointer; }
+      input { flex: 1; min-width: 120px; cursor: text; }
+      button.primary { border-color: var(--mc-accent); background: var(--mc-accent-soft); font-weight: 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+    </style>
+  </head>
+  <body>
+    <main id="root"></main>
+    <script src="main.js"></script>
+  </body>
+</html>
