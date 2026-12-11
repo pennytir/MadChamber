@@ -42,12 +42,13 @@
       .agents-block h2 { margin-top: 0; }
       .agent-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
       .agent-chip { display: grid; justify-items: center; gap: 2px; min-width: 78px; padding: 8px 6px; border: 2px solid var(--mc-line); border-radius: 10px; background: var(--oc-elevated, #1d2226); }
-      .agent-chip svg { width: 26px; height: 26px; }
+      .agent-chip svg { width: 22px; height: 22px; }
+      .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mc-accent-soft); border: 2px solid var(--mc-line); color: var(--oc-fg); }
       .agent-name { font-weight: 600; font-size: 0.8125rem; }
       .agent-chip.active { border-color: var(--mc-accent); box-shadow: 0 0 0 2px var(--mc-accent-soft), 0 0 14px var(--mc-accent-soft); }
-      .agent-chip.active svg { color: var(--mc-accent); animation: mc-pulse 1.6s ease-in-out infinite; }
+      .agent-chip.active .avatar { border-color: var(--mc-accent); color: var(--mc-accent); animation: mc-pulse 1.6s ease-in-out infinite; box-shadow: 0 0 12px var(--mc-accent-soft); }
       @keyframes mc-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.75; } }
-      @media (prefers-reduced-motion: reduce) { .agent-chip.active svg { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { .agent-chip.active .avatar { animation: none; } }
       .doc { overflow-wrap: anywhere; line-height: 1.6; background: var(--oc-elevated, #1d2226); border: 2px solid var(--mc-line); border-radius: 8px; padding: 12px; }
       .doc h1 { font-size: 1.3rem; } .doc h2 { font-size: 1.1rem; } .doc h3 { font-size: 1rem; }
       .doc pre { white-space: pre-wrap; overflow-x: auto; background: var(--oc-bg); padding: 8px; border-radius: 6px; }

@@ -128,6 +128,10 @@ export const EXAMPLE_FILES: BmadFile[] = [
     content: "# Example PRD\n\n## Requirements\n\n- Board shows every stage.\n- Stories carry sprint status.\n",
   },
   {
+    path: "_bmad-output/planning-artifacts/ux-example.md",
+    content: "# Example UX\n\nFlows for the demo board.\n",
+  },
+  {
     path: "_bmad-output/planning-artifacts/architecture.md",
     content: "# Example Architecture\n\nSingle panel, files capability only.\n",
   },

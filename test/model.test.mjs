@@ -84,7 +84,7 @@ test("packaged example files build a full demo board across all stages", () => {
   const board = buildBoard(EXAMPLE_FILES);
   const byStage = {};
   for (const c of board.cards) byStage[c.stage] = (byStage[c.stage] || 0) + 1;
-  assert.deepEqual(byStage, { analysis: 1, planning: 1, solutioning: 2, implementation: 2, done: 1 });
+  assert.deepEqual(byStage, { analysis: 1, planning: 1, solutioning: 3, implementation: 2, done: 1 });
   assert.equal(board.setup.hasOutput, true);
 });
 

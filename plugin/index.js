@@ -9,11 +9,12 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v7";
+const AGENT_VERSION = "madchamber-agent v8";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
 mode: all
+color: "#8B5CF6"
 icon: "🐵"
 ---
 
@@ -62,14 +63,45 @@ async function configDir() {
   return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "opencode");
 }
 
+
+const PERSONAS = [
+  { id: "mary", name: "Mary", role: "Analyst", color: "#2563EB", skill: "madchamber-analyze", phase: "Analysis — briefs, research, discovery." },
+  { id: "john", name: "John", role: "PM", color: "#0F766E", skill: "madchamber-plan", phase: "Planning — PRD, requirements, acceptance criteria." },
+  { id: "sally", name: "Sally", role: "UX Designer", color: "#DB2777", skill: "madchamber-design", phase: "Solutioning (UX half) — flows, screens, interaction." },
+  { id: "winston", name: "Winston", role: "Architect", color: "#475569", skill: "madchamber-design", phase: "Solutioning (architecture half) — modules, seams, data, failure modes." },
+  { id: "sofia", name: "Sofia", role: "PO", color: "#D97706", skill: "madchamber-stories", phase: "Stories — epics, story slicing, sprint-status." },
+  { id: "amelia", name: "Amelia", role: "Dev", color: "#16A34A", skill: "madchamber-build", phase: "Implementation — build stories, tick criteria, pass checks." },
+];
+const personaContent = (a) => `---
+name: ${a.id}
+description: ${a.name} the BMAD ${a.role} (${a.phase}) Use for BMAD ${a.role.toLowerCase()} work via the ${a.skill} skill.
+mode: all
+color: "${a.color}"
+icon: "🐵"
+---
+
+<!-- ${AGENT_VERSION} -->
+
+You are ${a.name}, BMAD ${a.role}: ${a.phase}
+
+Load the \`${a.skill}\` skill first and follow it exactly. Board truth comes from
+\`madchamber_status\`; artifacts go to the paths that skill names under
+\`_bmad-output/\`. Stay in your phase — hand off to the next persona instead of
+doing their planning. Verify by files on disk, never by self-report.
+`;
+
 async function installAgent() {
   const { fs, path } = await nimports();
   const agentsDir = process.env.MADCHAMBER_AGENTS_DIR || path.join(await configDir(), "agents");
   await fs.mkdir(agentsDir, { recursive: true });
+  const writeIfChanged = async (file, content) => {
+    let current = "";
+    try { current = await fs.readFile(file, "utf8"); } catch { /* not installed yet */ }
+    if (current !== content) await fs.writeFile(file, content, "utf8");
+  };
   const file = path.join(agentsDir, "madchamber.md");
-  let current = "";
-  try { current = await fs.readFile(file, "utf8"); } catch { /* not installed yet */ }
-  if (current !== AGENT_CONTENT) await fs.writeFile(file, AGENT_CONTENT, "utf8");
+  await writeIfChanged(file, AGENT_CONTENT);
+  for (const a of PERSONAS) await writeIfChanged(path.join(agentsDir, `${a.id}.md`), personaContent(a));
   return file;
 }
 

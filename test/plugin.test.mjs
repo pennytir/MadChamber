@@ -45,6 +45,12 @@ test("setup installs a picker-visible global madchamber agent (mode: all) with r
     for (const s of ["madchamber-autonomous", "annoyed", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
       assert.ok(md.includes(s), s);
     // Packaged skills mirrored into global skills dir ($ menu source).
+    for (const id of ["mary", "john", "sally", "winston", "sofia", "amelia"]) {
+      const persona = await readFile(join(dir, `${id}.md`), "utf8");
+      assert.match(persona, new RegExp(`^---\\nname: ${id}\\n`), id);
+      assert.match(persona, /mode: all/, id);
+      assert.match(persona, /color: "#[0-9A-F]{6}"/, id);
+    }
     const skill = await readFile(join(skillsDir, "madchamber-autonomous", "SKILL.md"), "utf8");
     assert.match(skill, /name: madchamber-autonomous/);
     const tool = registered().find((t) => t.name === "madchamber_install_agent");

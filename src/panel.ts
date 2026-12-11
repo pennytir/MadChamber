@@ -14,7 +14,7 @@ import {
   type Card,
 } from "./model.js";
 
-const VERSION = "0.8.1";
+const VERSION = "0.9.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -131,7 +131,7 @@ async function draft(prompt: string, agentSkill?: string): Promise<void> {
 
 function activeAgents(): Set<string> {
   const active = new Set<string>();
-  if (!lastHasOutput) active.add("bmad");
+  active.add("bmad"); // chief of staff: always on
   for (const c of cards) {
     if (c.kind === "brief") active.add("bmad-agent-analyst");
     if (c.kind === "prd") active.add("bmad-agent-pm");
@@ -153,7 +153,7 @@ function renderAgents(): void {
     chip.type = "button";
     chip.className = `agent-chip${active.has(a.skill) ? " active" : ""}`;
     chip.title = `${a.role} (${a.skill}) — click to draft its workflow`;
-    chip.innerHTML = lineIcon(AGENT_ICONS[a.skill] ?? AGENT_ICONS.bmad!);
+    chip.innerHTML = `<span class="avatar">${lineIcon(AGENT_ICONS[a.skill] ?? AGENT_ICONS.bmad!)}</span>`;
     chip.append(el("span", "agent-name", a.name));
     const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
     const wf = WORKFLOWS.find((w) => w.id === wfId);
