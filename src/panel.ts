@@ -22,7 +22,7 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
 const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
@@ -34,7 +34,7 @@ const GLYPH = {
   gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.62.29 1.04.9 1.11 1.55a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1.11H21a2 2 0 1 1 0 4h-.09c-.65.07-1.26.49-1.51 1z"/></svg>`,
 };
 const CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
-const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
+const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2.8"/><circle cx="27" cy="15" r="2.8"/><circle cx="16" cy="16" r="10.5"/><path d="M7.5 10.5 L13.8 13.6"/><path d="M24.5 10.5 L18.2 13.6"/><circle cx="12" cy="16.4" r="0.7" fill="currentColor"/><circle cx="20" cy="16.4" r="0.7" fill="currentColor"/><path d="M12.8 20.2q1.4 1.3 2.8 0"/><circle cx="13.4" cy="20.6" r="0.6" fill="currentColor"/><circle cx="18.6" cy="20.6" r="0.6" fill="currentColor"/><path d="M11 24.4h10"/></svg>`;
 const lineIcon = (inner: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 const AGENT_FACES: Record<string, string> = {

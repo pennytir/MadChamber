@@ -29,9 +29,8 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.deepEqual(oc.contributes.origins, ["https://api.github.com"]);
   assert.ok(existsSync(new URL("../panel/index.html", import.meta.url)));
   assert.ok(existsSync(new URL("../assets/madchamber.svg", import.meta.url)));
-  assert.ok(existsSync(new URL("../assets/ape.svg", import.meta.url)));
-  assert.equal(oc.icon, "assets/ape.svg");
-  assert.equal(oc.contributes.panel.icon, "assets/ape.svg");
+  assert.equal(oc.icon, "assets/madchamber.svg");
+  assert.equal(oc.contributes.panel.icon, "assets/madchamber.svg");
   const poolFiles = [];
   const walkPool = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const f = `${dir}/${e.name}`; if (e.isDirectory()) walkPool(f); else if (e.name.endsWith(".svg")) poolFiles.push(f); } };
   walkPool(fileURLToPath(new URL("../assets/avatars/pool", import.meta.url)));

@@ -9,9 +9,7 @@ All avatars in this folder were generated with the DiceBear API
   (https://creativecommons.org/public-domain/cc0/). See `pool/index.json` for
   the group/age-group/seed mapping. Seeds are assigned randomly to conjured
   agents from their matching group.
-- `../ape.svg` — DiceBear style **Critters** (by DiceBear, CC0 1.0), generated
-  via `https://api.dicebear.com/10.x/critters/svg?seed=Monkey`, used as the
-  extension's generated ape avatar/icon.
+- Extension/panel monkey mark is an original hand-drawn SVG (`assets/madchamber.svg`).
 - Built-in panel persona faces for Mary/John/Sally/Winston/Sofia/Amelia are
   also DiceBear Lorelei (CC0), seeds equal to their names, inlined in
   `src/avatars.ts`.
