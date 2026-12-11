@@ -1663,6 +1663,36 @@
   var SURFACE_CONTROLLERS = ["none", "agent", "user"];
   var CONTROLLERS = new Set(SURFACE_CONTROLLERS);
 
+  // node_modules/.pnpm/chamberpets@https+++codeload.github.com+pennytir+ChamberPets+tar.gz+3d70e9559111580e39a_2615db509efd1254e1d0bd108e9d227b/node_modules/chamberpets/src/index.ts
+  var PET_SIZE_MIN = 48;
+  var PET_SIZE_MAX = 72;
+  var PET_TITLE_MAX = 60;
+  var PET_RAM_MAX = 8 * 1024 * 1024;
+  var FACE = /^(?:[a-zA-Z0-9][a-zA-Z0-9._/-]*)\.(?:svg|png)$/i;
+  var readPetContribution = (value) => {
+    if (!value || typeof value !== "object") return null;
+    const record = value;
+    if (typeof record.face !== "string" || !FACE.test(record.face) || record.face.includes("..")) return null;
+    const spec = { face: record.face };
+    if (record.title !== void 0) {
+      if (typeof record.title !== "string") return null;
+      const title = record.title.trim();
+      if (title.length < 1 || title.length > PET_TITLE_MAX) return null;
+      spec.title = title;
+    }
+    if (record.size !== void 0) {
+      if (typeof record.size !== "number" || !Number.isInteger(record.size)) return null;
+      if (record.size < PET_SIZE_MIN || record.size > PET_SIZE_MAX) return null;
+      spec.size = record.size;
+    }
+    return spec;
+  };
+  var popOut = (state) => ({
+    open: true,
+    panelOpen: false,
+    pets: state.pets
+  });
+
   // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/ui/theme.js
   var TOKEN_VARS = [
     ["--oc-bg", "background"],
@@ -6178,7 +6208,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.2.8";
+  var VERSION = "1.2.9";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
   var STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
@@ -7107,12 +7137,17 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
       setTimeout(() => miniCircle.classList.remove("sleeping"), 6500);
     }
   }, 5e3);
+  var PENNY = readPetContribution({ face: "assets/penny.svg", title: "Penny", size: 72 });
+  async function popOutPet() {
+    if (!PENNY) return;
+    const next = popOut({ open: false, panelOpen: true, pets: [PENNY] });
+    await host.storage.set("chamberpets.modal", JSON.parse(JSON.stringify(next))).catch(() => {
+    });
+    await host.close().catch(() => {
+    });
+  }
   $2("#popout").addEventListener("click", () => {
-    if (rootEl.classList.contains("panel-collapsed")) {
-      closeMini();
-      return;
-    }
-    openMini();
+    void popOutPet();
   });
   $2("#minimize").addEventListener("click", toCircle);
   miniCircle.addEventListener("click", openMini);

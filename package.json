@@ -1,10 +1,10 @@
 {
   "name": "madchamber",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/panel.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=panel/main.js",
+    "build": "esbuild src/panel.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=panel/main.js && esbuild src/pet-modal.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=pet/main.js",
     "build:model:test": "esbuild src/model.ts --bundle --format=esm --platform=node --target=node22 --outfile=build/model.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run build:model:test && node --test test/model.test.mjs test/manifest.test.mjs test/plugin.test.mjs",
@@ -41,11 +41,18 @@
         "face": "assets/penny.svg",
         "title": "Penny",
         "size": 72
+      },
+      "statusSection": {
+        "entry": "pet/index.html",
+        "title": "Penny",
+        "height": 88,
+        "defaultExpanded": true
       }
     }
   },
   "dependencies": {
     "@openchamber/sdk": "2.9.1",
+    "chamberpets": "github:pennytir/ChamberPets",
     "dompurify": "^3.5.1",
     "marked": "^18.4.1"
   },
