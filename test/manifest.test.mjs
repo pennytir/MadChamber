@@ -21,6 +21,7 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.ok(panelHtml.includes("@media (min-width: 1400px)"), "extra-wide breakpoint");
   assert.ok(panelHtml.includes("--oc-keyboard"), "keyboard-aware spacing");
   assert.ok(panelHtml.includes("backdrop-filter"), "liquid glass materials");
+  assert.ok(readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8").includes('"bmad":'), "chief chip uses DiceBear face");
   assert.ok(panelHtml.includes("prefers-reduced-transparency"), "reduced-transparency fallback");
   // Footer version in panel must match package version.
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
