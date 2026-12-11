@@ -15,6 +15,10 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   const panelHtml = readFileSync(new URL("../panel/index.html", import.meta.url), "utf8");
   assert.ok(!panelHtml.includes("e5534b") && !panelHtml.includes("--oc-error"), "theme-native colors only");
   assert.ok(panelHtml.includes("--oc-primary-text"), "accent derives from host theme");
+  // Responsive to host panel drag-resize (iframe viewport breakpoints).
+  assert.ok(panelHtml.includes("@media (min-width: 900px)"), "wide breakpoint");
+  assert.ok(panelHtml.includes("@media (min-width: 1400px)"), "extra-wide breakpoint");
+  assert.ok(panelHtml.includes("--oc-keyboard"), "keyboard-aware spacing");
   // Footer version in panel must match package version.
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
   assert.ok(panelSrc.includes(`const VERSION = "${pkg.version}"`), "panel VERSION sync");
