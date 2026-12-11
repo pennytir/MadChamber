@@ -52,21 +52,46 @@ folder \`_bmad-output/madchamber-runs/<id>/summary.txt\`, never by self-report.
 - Board truth is files on disk: sprint-status.yaml decides story status.
 `;
 
+async function configDir() {
+  const { path } = await nimports();
+  if (process.env.OPENCODE_CONFIG_DIR) return process.env.OPENCODE_CONFIG_DIR;
+  const os = await import("node:os");
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "opencode");
+}
+
 async function installAgent() {
   const { fs, path } = await nimports();
-  const os = await import("node:os");
-  let agentsDir = process.env.MADCHAMBER_AGENTS_DIR;
-  if (!agentsDir) {
-    const configDir = process.env.OPENCODE_CONFIG_DIR
-      || path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "opencode");
-    agentsDir = path.join(configDir, "agents");
-  }
+  const agentsDir = process.env.MADCHAMBER_AGENTS_DIR || path.join(await configDir(), "agents");
   await fs.mkdir(agentsDir, { recursive: true });
   const file = path.join(agentsDir, "madchamber.md");
   let current = "";
   try { current = await fs.readFile(file, "utf8"); } catch { /* not installed yet */ }
   if (current !== AGENT_CONTENT) await fs.writeFile(file, AGENT_CONTENT, "utf8");
   return file;
+}
+
+async function installSkills() {
+  const { fs, path } = await nimports();
+  const { fileURLToPath } = await import("node:url");
+  const skillsDir = process.env.MADCHAMBER_SKILLS_DIR || path.join(await configDir(), "skills");
+  const sourceRoot = fileURLToPath(new URL("../skills/", import.meta.url));
+  let entries = [];
+  try { entries = await fs.readdir(sourceRoot, { withFileTypes: true }); } catch { return []; }
+  const installed = [];
+  for (const e of entries) {
+    if (!e.isDirectory() || !e.name.startsWith("madchamber-")) continue;
+    const src = path.join(sourceRoot, e.name, "SKILL.md");
+    let content;
+    try { content = await fs.readFile(src, "utf8"); } catch { continue; }
+    const destDir = path.join(skillsDir, e.name);
+    await fs.mkdir(destDir, { recursive: true });
+    const dest = path.join(destDir, "SKILL.md");
+    let current = "";
+    try { current = await fs.readFile(dest, "utf8"); } catch { /* not installed yet */ }
+    if (current !== content) await fs.writeFile(dest, content, "utf8");
+    installed.push(dest);
+  }
+  return installed;
 }
 
 async function nimports() {
@@ -305,7 +330,8 @@ tools.push({
   input: { type: "object", properties: {} },
   async execute() {
     const file = await installAgent();
-    return { content: `MadChamber agent installed at ${file}\nIt appears in the agent picker for new sessions (mode: all — primary picker and subagent dispatch). Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
+    const skills = await installSkills();
+    return { content: `MadChamber agent installed at ${file}\nPackaged skills installed (${skills.length}): ${skills.join(", ")}\nAgent appears in the picker for new sessions (mode: all); skills appear in the $ skill menu. Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
   },
 });
 
@@ -318,5 +344,6 @@ export default {
       else if (ctx?.tool && typeof ctx.tool.add === "function") for (const t of tools) ctx.tool.add(t);
     } catch { /* host without tool registration: skills still carry the workflows */ }
     try { await installAgent(); } catch { /* picker entry is best-effort; tools+skills still work */ }
+    try { await installSkills(); } catch { /* $ menu mirror is best-effort; host-delivered skills still work */ }
   },
 };

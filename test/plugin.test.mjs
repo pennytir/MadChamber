@@ -31,8 +31,11 @@ test("plugin registers status, autonomous run, file-issue, and install-agent too
 
 test("setup installs a picker-visible global madchamber agent (mode: all) with routing", async () => {
   const dir = await mkdtemp(join(tmpdir(), "madchamber-agents-"));
-  const prev = process.env.MADCHAMBER_AGENTS_DIR;
+  const skillsDir = await mkdtemp(join(tmpdir(), "madchamber-skills-"));
+  const prevAgents = process.env.MADCHAMBER_AGENTS_DIR;
+  const prevSkills = process.env.MADCHAMBER_SKILLS_DIR;
   process.env.MADCHAMBER_AGENTS_DIR = dir;
+  process.env.MADCHAMBER_SKILLS_DIR = skillsDir;
   try {
     await plugin.setup({ tool: { transform: () => {} } });
     const md = await readFile(join(dir, "madchamber.md"), "utf8");
@@ -40,12 +43,18 @@ test("setup installs a picker-visible global madchamber agent (mode: all) with r
     assert.match(md, /mode: all/);
     for (const s of ["madchamber-autonomous", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
       assert.ok(md.includes(s), s);
+    // Packaged skills mirrored into global skills dir ($ menu source).
+    const skill = await readFile(join(skillsDir, "madchamber-autonomous", "SKILL.md"), "utf8");
+    assert.match(skill, /name: madchamber-autonomous/);
     const tool = registered().find((t) => t.name === "madchamber_install_agent");
     const { content } = await tool.execute({}, {});
     assert.match(content, /madchamber\.md/);
+    assert.match(content, /skills installed \(11\)/);
   } finally {
-    if (prev === undefined) delete process.env.MADCHAMBER_AGENTS_DIR;
-    else process.env.MADCHAMBER_AGENTS_DIR = prev;
+    if (prevAgents === undefined) delete process.env.MADCHAMBER_AGENTS_DIR;
+    else process.env.MADCHAMBER_AGENTS_DIR = prevAgents;
+    if (prevSkills === undefined) delete process.env.MADCHAMBER_SKILLS_DIR;
+    else process.env.MADCHAMBER_SKILLS_DIR = prevSkills;
   }
 });
 
