@@ -19,7 +19,12 @@
       .card { display: grid; gap: 4px; text-align: left; padding: 12px; }
       .card .t { font-weight: 600; } .path { overflow-wrap: anywhere; }
       .empty { border: 1px dashed var(--oc-border, #30363c); border-radius: 8px; padding: 12px; color: var(--oc-muted, #a0a9b1); }
-      pre.doc { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--oc-elevated, #1d2226); border: 1px solid var(--oc-border, #30363c); border-radius: 8px; padding: 12px; }
+      .doc { overflow-wrap: anywhere; line-height: 1.6; background: var(--oc-elevated, #1d2226); border: 1px solid var(--oc-border, #30363c); border-radius: 8px; padding: 12px; }
+      .doc h1 { font-size: 1.3rem; } .doc h2 { font-size: 1.1rem; } .doc h3 { font-size: 1rem; }
+      .doc pre { white-space: pre-wrap; overflow-x: auto; background: var(--oc-bg); padding: 8px; border-radius: 6px; }
+      .doc code { font-family: var(--oc-mono, monospace); } .doc table { border-collapse: collapse; }
+      .doc th, .doc td { border: 1px solid var(--oc-border, #30363c); padding: 6px 10px; }
+      .doc a { color: var(--oc-primary-text, var(--oc-fg)); } .doc blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid var(--oc-border); color: var(--oc-muted); }
       @media (pointer: coarse) { button, input { min-height: 44px; } }
     </style>
   </head>

@@ -15,7 +15,9 @@
     "id": "madchamber",
     "name": "BMAD",
     "icon": "assets/madchamber.svg",
-    "engines": { "openchamber": ">=2.7.3" },
+    "engines": {
+      "openchamber": ">=2.7.3"
+    },
     "contributes": {
       "panel": {
         "id": "madchamber",
@@ -25,11 +27,16 @@
         "mobile": true
       },
       "page": true,
-      "capabilities": ["prompt", "files"]
+      "capabilities": [
+        "prompt",
+        "files"
+      ]
     }
   },
   "dependencies": {
-    "@openchamber/sdk": "2.7.3"
+    "@openchamber/sdk": "2.7.3",
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.4",

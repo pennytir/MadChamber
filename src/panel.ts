@@ -1,5 +1,7 @@
 import { connectHost, type HostClient } from "@openchamber/sdk";
 import { applyHostReady } from "@openchamber/sdk/ui";
+import { Marked } from "marked";
+import DOMPurify from "dompurify";
 import {
   AGENTS,
   SCAN_ROOTS,
@@ -37,6 +39,22 @@ const goalEl = $<HTMLInputElement>("#goal");
 let cards: Card[] = [];
 let contents = new Map<string, string>();
 let query = "";
+
+const escapeHtml = (t: string) =>
+  t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const md = new Marked({
+  gfm: true,
+  renderer: {
+    html: ({ text }) => escapeHtml(text),
+    link({ href, tokens }) {
+      const label = this.parser.parseInline(tokens);
+      return /^https?:\/\//i.test(href) ? `<a href="${escapeHtml(href)}">${label}</a>` : label;
+    },
+  },
+});
+function renderMarkdown(source: string): string {
+  return DOMPurify.sanitize(md.parse(source, { async: false }) as string);
+}
 
 function el(tag: string, cls: string, text?: string): HTMLElement {
   const n = document.createElement(tag);
@@ -137,15 +155,21 @@ async function openCard(card: Card): Promise<void> {
     actions.append(b);
   }
   detailEl.append(actions);
-  const pre = el("pre", "doc", contents.get(card.path) ?? "Loading…");
-  detailEl.append(pre);
-  if (!contents.has(card.path)) {
+  const doc = el("div", "doc");
+  detailEl.append(doc);
+  const show = (text: string) => {
+    doc.innerHTML = /\.md$/i.test(card.path) ? renderMarkdown(text) : "";
+    if (!/\.md$/i.test(card.path)) doc.textContent = text;
+  };
+  if (contents.has(card.path)) show(contents.get(card.path)!);
+  else {
+    doc.textContent = "Loading…";
     try {
       const { content } = await host.readFile(card.path);
       contents.set(card.path, content);
-      pre.textContent = content;
+      show(content);
     } catch {
-      pre.textContent = "Could not read this file.";
+      doc.textContent = "Could not read this file.";
     }
   }
 }
