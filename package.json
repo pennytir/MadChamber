@@ -1,10 +1,10 @@
 {
   "name": "madchamber",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/panel.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=panel/main.js && esbuild src/status.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=status/main.js",
+    "build": "esbuild src/panel.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=panel/main.js",
     "build:model:test": "esbuild src/model.ts --bundle --format=esm --platform=node --target=node22 --outfile=build/model.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run build:model:test && node --test test/model.test.mjs test/manifest.test.mjs test/plugin.test.mjs",
@@ -37,11 +37,10 @@
       "origins": [
         "https://api.github.com"
       ],
-      "statusSection": {
-        "entry": "status/index.html",
-        "title": "Penny's Mad Chamber",
-        "height": 120,
-        "defaultExpanded": true
+      "pet": {
+        "face": "assets/penny.svg",
+        "title": "Penny",
+        "size": 72
       }
     }
   },
