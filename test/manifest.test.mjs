@@ -21,6 +21,8 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.ok(panelHtml.includes("@media (min-width: 1400px)"), "extra-wide breakpoint");
   assert.ok(panelHtml.includes("--oc-keyboard"), "keyboard-aware spacing");
   assert.ok(panelHtml.includes("backdrop-filter"), "liquid glass materials");
+  const panelSrc2 = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
+  assert.ok(panelSrc2.includes("openPopover") && panelSrc2.includes('surface === "popover"'), "host popover popout wired");
   assert.ok(readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8").includes('"bmad":'), "chief chip uses DiceBear face");
   // Extension icon is a mask-optimized glyph (host renders custom SVG icons monochrome).
   const iconSvg = readFileSync(new URL("../assets/madchamber.svg", import.meta.url), "utf8");

@@ -6178,7 +6178,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.2.2";
+  var VERSION = "1.2.3";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
   var STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>`;
@@ -6851,7 +6851,63 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
       void host.toast({ kind: "error", message: "Could not save tags file." });
     }
   }
+  var popoverMode = false;
+  var popoversSupported = false;
+  var activePopoverId = null;
+  function renderPopover(data) {
+    rootEl.innerHTML = `
+  <div class="pop-card">
+    <div class="miniwin-head">
+      <span class="miniwin-ape">${MONKEY}</span><strong>Penny's Mad Chamber</strong>
+      <span class="miniwin-spacer"></span>
+      <button type="button" class="icon-btn" id="pop-close" title="Close">${GLYPH.x}</button>
+    </div>
+    <div class="miniwin-body">
+      <p class="muted small">${data.line ?? "Board summary unavailable."}</p>
+      <div class="mini-agents"></div>
+      <div class="row"><input id="pop-goal" placeholder="What do you want to change?" /><button type="button" id="pop-send" class="primary">Send</button></div>
+      <div class="row wrap">
+        <button type="button" data-pop="annoyed">Just build it</button>
+        <button type="button" data-pop="plan">Plan first</button>
+        <button type="button" data-pop="review">Review</button>
+      </div>
+    </div>
+  </div>`;
+    const row = rootEl.querySelector(".mini-agents");
+    for (const persona of personas) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `mini-agent${persona.enabled ? "" : " disabled"}`;
+      b.title = `${persona.name} \u2014 ${persona.role}`;
+      b.innerHTML = avatarHtml(persona);
+      b.addEventListener("click", () => draftForPersona(persona));
+      row.append(b);
+    }
+    const send = (workflowId) => {
+      const goal = rootEl.querySelector("#pop-goal")?.value.trim() ?? "";
+      let prompt = WORKFLOWS.find((w) => w.id === workflowId)?.prompt ?? "";
+      let skill = WORKFLOW_AGENT[workflowId] ?? "bmad-agent-dev";
+      if (workflowId === "plan") {
+        prompt = "Use madchamber-analyze then madchamber-plan for this. Stop after PRD for my review:\n\n";
+        skill = "bmad-agent-pm";
+      }
+      if (workflowId === "review") prompt = "Use madchamber-review (bmad-code-review) on the latest change against its story criteria:\n\n";
+      const prevGoal = goalEl.value;
+      goalEl.value = goal;
+      void draft(prompt + goal, skill).then(() => {
+        goalEl.value = prevGoal;
+      });
+    };
+    rootEl.querySelector("#pop-send").addEventListener("click", () => send("fast-lane"));
+    rootEl.querySelector("#pop-goal").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") send("fast-lane");
+    });
+    for (const b of [...rootEl.querySelectorAll("[data-pop]")]) b.addEventListener("click", () => send(b.dataset.pop));
+    rootEl.querySelector("#pop-close").addEventListener("click", () => void host.close().catch(() => {
+    }));
+  }
   async function load() {
+    if (popoverMode) return;
     setupEl.textContent = "Scanning BMAD artifacts\u2026";
     const files = await walk(host);
     let hasBmad = false;
@@ -6943,6 +6999,14 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
   var offReady = host.onReady((ready) => {
     applyHostReady(ready, document.documentElement);
     document.documentElement.dataset.formfactor = ready.device?.formFactor ?? "desktop";
+    popoversSupported = ready.features?.popovers === true;
+    if (ready.surface === "popover" && !popoverMode) {
+      popoverMode = true;
+      document.documentElement.classList.add("oc-themed");
+      renderPopover({ line: ready.popover?.data && typeof ready.popover.data === "object" && "line" in ready.popover.data ? String(ready.popover.data.line ?? "") : void 0 });
+      rootEl.style.visibility = "visible";
+      return;
+    }
     document.documentElement.classList.add("oc-themed");
     root.style.visibility = "visible";
   });
@@ -7033,7 +7097,42 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
       setTimeout(() => miniCircle.classList.remove("sleeping"), 6500);
     }
   }, 5e3);
-  $2("#popout").addEventListener("click", openMini);
+  $2("#popout").addEventListener("click", async () => {
+    if (rootEl.classList.contains("panel-collapsed") && activePopoverId) {
+      await host.closePopover(activePopoverId).catch(() => {
+      });
+      activePopoverId = null;
+      rootEl.classList.remove("panel-collapsed");
+      return;
+    }
+    if (popoversSupported) {
+      const btn = $2("#popout");
+      const r = btn.getBoundingClientRect();
+      const id = `madchamber-pop-${Date.now()}`;
+      const live = cards.filter((c) => c.status === "in-progress" || c.status === "review").length;
+      try {
+        await host.openPopover({
+          id,
+          anchor: { x: r.x, y: r.y, width: r.width, height: r.height },
+          width: 360,
+          height: 330,
+          side: "left",
+          focus: true,
+          data: { line: exampleActive ? "Example board \u2014 clear it in the main panel for your real board." : `${cards.length} artifacts \xB7 ${live} in flight` }
+        });
+        activePopoverId = id;
+        rootEl.classList.add("panel-collapsed");
+        return;
+      } catch {
+        activePopoverId = null;
+      }
+    }
+    openMini();
+  });
+  void host.onPopoverClosed(() => {
+    activePopoverId = null;
+    if (rootEl.classList.contains("panel-collapsed")) rootEl.classList.remove("panel-collapsed");
+  });
   $2("#minimize").addEventListener("click", toCircle);
   miniCircle.addEventListener("click", openMini);
   $2(".miniwin-min").addEventListener("click", toCircle);
