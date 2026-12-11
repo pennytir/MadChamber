@@ -22,10 +22,10 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.4";
+const VERSION = "1.1.5";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
-const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
+const STAR = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
 const GLYPH = {
   refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4"/></svg>`,
   expand: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
@@ -34,7 +34,7 @@ const GLYPH = {
   gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09c.62.29 1.04.9 1.11 1.55a1.7 1.7 0 0 0 1.87.34 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87 1.7 1.7 0 0 0 1.55 1.11H21a2 2 0 1 1 0 4h-.09c-.65.07-1.26.49-1.51 1z"/></svg>`,
 };
 const CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
-const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="15" r="2.8"/><circle cx="27" cy="15" r="2.8"/><circle cx="16" cy="16" r="10.5"/><path d="M7.5 10.5 L13.8 13.6"/><path d="M24.5 10.5 L18.2 13.6"/><circle cx="12" cy="16.4" r="0.7" fill="currentColor"/><circle cx="20" cy="16.4" r="0.7" fill="currentColor"/><path d="M12.8 20.2q1.4 1.3 2.8 0"/><circle cx="13.4" cy="20.6" r="0.6" fill="currentColor"/><circle cx="18.6" cy="20.6" r="0.6" fill="currentColor"/><path d="M11 24.4h10"/></svg>`;
+const MONKEY = AVATARS.bmad!; // single avatar source: src/avatars.ts (== assets/madchamber.svg)
 const lineIcon = (inner: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 const AGENT_FACES: Record<string, string> = {
@@ -68,7 +68,7 @@ root.innerHTML = `
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
   <div class="head-actions">
-    <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span id="stars-count">—</span></button>
+    <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span>Star</span><span class="stars-sep"></span><span id="stars-count">—</span></button>
     <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
     <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
     <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>

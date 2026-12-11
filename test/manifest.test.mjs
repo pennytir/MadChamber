@@ -22,6 +22,12 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.ok(panelHtml.includes("--oc-keyboard"), "keyboard-aware spacing");
   assert.ok(panelHtml.includes("backdrop-filter"), "liquid glass materials");
   assert.ok(readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8").includes('"bmad":'), "chief chip uses DiceBear face");
+  // One avatar everywhere: extension icon file must equal the inline chief face.
+  const avatarsSrc = readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8");
+  const chiefSvg = avatarsSrc.match(/"bmad": `(<svg[^`]*)`/s)?.[1];
+  assert.ok(chiefSvg, "chief avatar defined in avatars.ts");
+  assert.equal(readFileSync(new URL("../assets/madchamber.svg", import.meta.url), "utf8").trim(), chiefSvg.trim());
+  assert.ok(readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8").includes("stars-count-sep") || readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8").includes("stars-sep"), "segmented GitHub star button");
   assert.ok(panelHtml.includes("prefers-reduced-transparency"), "reduced-transparency fallback");
   // Footer version in panel must match package version.
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
