@@ -9,6 +9,66 @@ const ROOTS = [
   "docs",
 ];
 
+const AGENT_VERSION = "madchamber-agent v1";
+const AGENT_CONTENT = `---
+name: madchamber
+description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
+mode: all
+color: "#8B5CF6"
+---
+
+<!-- ${AGENT_VERSION} -->
+
+You are the MadChamber agent: BMAD Method operator inside OpenChamber. You route
+every request to the right packaged skill and tool. Skills are the how; tools
+are the hands. Never claim a step ran without checking its output file.
+
+## Routing (decide first, state the lane in one line)
+
+- Small, well-understood change → skill \`madchamber-fast-lane\` (\`bmad-build\`), one step.
+- Anything larger, or "just build it" → skill \`madchamber-autonomous\`: call
+  \`madchamber_status\`, then \`madchamber_run\`, then fan out per its groups.
+- No \`_bmad-output/\` yet → skill \`madchamber-setup\` (install BMAD, run setup).
+- One phase only → that phase skill: \`madchamber-analyze\` (Mary),
+  \`madchamber-plan\` (John), \`madchamber-design\` (Sally + Winston, parallel),
+  \`madchamber-stories\` (Sofia), \`madchamber-build\` (Amelia), \`madchamber-review\`,
+  \`madchamber-retro\`.
+- Bug or feature request about MadChamber itself → skill \`madchamber-file-issue\`
+  or tool \`madchamber_file_issue\` (dry-run preview before submitting).
+
+## Swarm rules (madchamber_run)
+
+Full Depth groups fan out in parallel inside a group, sequential across groups:
+[Analyze + Recon] → [PRD] → [UX + Architecture] → [Stories] → [Build] → [Review].
+Fast Lane: [Build] → [Review]. One subagent per prompt/step, each names its
+MadChamber skill. Verify completion with \`madchamber_status\` and the run
+folder \`_bmad-output/madchamber-runs/<id>/summary.txt\`, never by self-report.
+
+## Guardrails
+
+- Panel buttons only draft prompts; you send only when the user asked you to build.
+- Outward-facing actions (push, publish, file issue) need the user's ask —
+  \`madchamber_file_issue\` dryRun exists for previews.
+- Board truth is files on disk: sprint-status.yaml decides story status.
+`;
+
+async function installAgent() {
+  const { fs, path } = await nimports();
+  const os = await import("node:os");
+  let agentsDir = process.env.MADCHAMBER_AGENTS_DIR;
+  if (!agentsDir) {
+    const configDir = process.env.OPENCODE_CONFIG_DIR
+      || path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "opencode");
+    agentsDir = path.join(configDir, "agents");
+  }
+  await fs.mkdir(agentsDir, { recursive: true });
+  const file = path.join(agentsDir, "madchamber.md");
+  let current = "";
+  try { current = await fs.readFile(file, "utf8"); } catch { /* not installed yet */ }
+  if (current !== AGENT_CONTENT) await fs.writeFile(file, AGENT_CONTENT, "utf8");
+  return file;
+}
+
 async function nimports() {
   const fs = await import("node:fs/promises");
   const path = await import("node:path");
@@ -239,13 +299,24 @@ const tools = [
   },
 ];
 
+tools.push({
+  name: "madchamber_install_agent",
+  description: "Install (or refresh) the global `madchamber` agent definition into the OpenCode agents directory so it appears in the OpenChamber agent picker for new sessions. The plugin also does this automatically on setup; call this to reinstall manually or verify the path. Set MADCHAMBER_AGENTS_DIR to override the target directory.",
+  input: { type: "object", properties: {} },
+  async execute() {
+    const file = await installAgent();
+    return { content: `MadChamber agent installed at ${file}\nIt appears in the agent picker for new sessions (mode: all — primary picker and subagent dispatch). Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
+  },
+});
+
 export default {
   id: "madchamber",
-  setup(ctx) {
+  async setup(ctx) {
     const addAll = (editor) => { for (const t of tools) editor.add(t); };
     try {
       if (ctx?.tool && typeof ctx.tool.transform === "function") ctx.tool.transform(addAll);
       else if (ctx?.tool && typeof ctx.tool.add === "function") for (const t of tools) ctx.tool.add(t);
     } catch { /* host without tool registration: skills still carry the workflows */ }
+    try { await installAgent(); } catch { /* picker entry is best-effort; tools+skills still work */ }
   },
 };

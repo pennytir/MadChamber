@@ -70,7 +70,13 @@ Enabling MadChamber delivers these skills to every agent in OpenChamber
 ## Autonomous agent (OpenCode plugin)
 
 `contributes.opencodePlugin` ships a dependency-free plugin (`plugin/index.js`) that
-installs inside OpenChamber's OpenCode. It registers three tools:
+installs inside OpenChamber's OpenCode. On setup it also installs a global
+**`madchamber` agent** (`mode: all`) into OpenCode's agents directory
+(`~/.config/opencode/agents/madchamber.md` by default; `MADCHAMBER_AGENTS_DIR`
+overrides), so it appears in the agent picker for new sessions and can be
+dispatched as a subagent. The agent's prompt routes every request to the right
+MadChamber skill/tool (lane choice, swarm groups, verify-by-artifact rules).
+It registers four tools:
 
 - **`madchamber_status`** — scan the project and return the board (stages, story
   statuses from `sprint-status.yaml`).
@@ -84,6 +90,8 @@ installs inside OpenChamber's OpenCode. It registers three tools:
   success is checked against real artifact files, never self-report.
 - **`madchamber_file_issue`** — file a bug/feature/docs issue on this repo with
   `gh`, using the templates below (`dryRun` previews without submitting).
+- **`madchamber_install_agent`** — (re)install the global picker agent above and
+  report its path (setup does this automatically).
 
 ## Install
 

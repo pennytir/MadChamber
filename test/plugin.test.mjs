@@ -23,10 +23,30 @@ function registered() {
   return added;
 }
 
-test("plugin registers status, autonomous run, and file-issue tools", () => {
+test("plugin registers status, autonomous run, file-issue, and install-agent tools", () => {
   assert.equal(plugin.id, "madchamber");
   const names = registered().map((t) => t.name).sort();
-  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_run", "madchamber_status"]);
+  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_install_agent", "madchamber_run", "madchamber_status"]);
+});
+
+test("setup installs a picker-visible global madchamber agent (mode: all) with routing", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "madchamber-agents-"));
+  const prev = process.env.MADCHAMBER_AGENTS_DIR;
+  process.env.MADCHAMBER_AGENTS_DIR = dir;
+  try {
+    await plugin.setup({ tool: { transform: () => {} } });
+    const md = await readFile(join(dir, "madchamber.md"), "utf8");
+    assert.match(md, /^---\nname: madchamber\n/);
+    assert.match(md, /mode: all/);
+    for (const s of ["madchamber-autonomous", "madchamber-fast-lane", "madchamber-analyze", "madchamber-plan", "madchamber-design", "madchamber-stories", "madchamber-build", "madchamber-review", "madchamber-file-issue", "madchamber_run", "madchamber_status"])
+      assert.ok(md.includes(s), s);
+    const tool = registered().find((t) => t.name === "madchamber_install_agent");
+    const { content } = await tool.execute({}, {});
+    assert.match(content, /madchamber\.md/);
+  } finally {
+    if (prev === undefined) delete process.env.MADCHAMBER_AGENTS_DIR;
+    else process.env.MADCHAMBER_AGENTS_DIR = prev;
+  }
 });
 
 test("madchamber_status scans fixture board with stages and sprint status", async () => {
