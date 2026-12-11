@@ -39,7 +39,7 @@
       h2 { font-size: 0.95rem; margin: 20px 0 8px; font-family: "JetBrains Mono", var(--oc-font, system-ui, sans-serif); font-weight: 800; }
       .head {
         position: sticky; top: -16px; z-index: 5;
-        margin: -16px -16px 0; padding: 8px 12px 8px;
+        margin: -16px -16px 0; padding: 8px 12px 8px 20px;
         display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 64px;
         border-radius: 0 0 22px 22px;
         background: var(--mc-glass-strong);
@@ -203,7 +203,10 @@
       .crumb-back { font-size: 0.95rem; }
       #root[data-page="settings"] .main-view, #root[data-page="agents"] .main-view { display: none !important; }
       #root.panel-collapsed .main-view { display: none !important; }
-      #root.panel-collapsed .head-title .muted, #root.panel-collapsed .head-actions { visibility: hidden; }
+      #root.panel-collapsed .head { min-height: 0; padding-top: 6px; padding-bottom: 6px; }
+      #root.panel-collapsed .head-title .muted, #root.panel-collapsed .head-actions { display: none; }
+      #root.panel-collapsed .brand-monkey { width: 36px; height: 36px; }
+      #root.panel-collapsed #root { gap: 0; }
       .miniwin {
         position: fixed; right: 14px; bottom: calc(14px + var(--oc-keyboard, 0px)); z-index: 30;
         width: min(360px, calc(100vw - 28px));
