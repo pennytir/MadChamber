@@ -6,7 +6,8 @@ description: Install BMAD Method into a project and run bmad setup (the bmad Chi
 # MadChamber Setup (bmad Chief of Staff)
 
 1. Check with `madchamber_status`: `_bmad/` present? `_bmad-output/` present?
-2. If BMAD is not installed, run (Node 22+ and uv required):
+2. If BMAD is not installed, call `madchamber_install_bmad` (official packages,
+   headless, prereq-checked; `dryRun` previews). Fallback manual command (Node 22+ and uv required):
 
 ```sh
 npx bmad-method install -y

@@ -113,7 +113,7 @@ export const WORKFLOWS: Workflow[] = [
     label: "BMAD setup",
     skill: "bmad",
     prompt:
-      "Use the bmad agent to run BMAD setup in this project. If BMAD is not installed, first run: npx bmad-method install -y  (Node 22+, uv required), then bmad setup. Report installed modules and versions:\n\n",
+      "Use the bmad agent to run BMAD setup in this project. If BMAD is not installed, call madchamber_install_bmad (or run: npx bmad-method install -m method -t opencode -y; Node 22+ and uv required), then bmad setup. Report installed modules and versions:\n\n",
   },
 ];
 

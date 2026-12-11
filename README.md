@@ -91,6 +91,9 @@ It registers four tools:
   success is checked against real artifact files, never self-report.
 - **`madchamber_file_issue`** — file a bug/feature/docs issue on this repo with
   `gh`, using the templates below (`dryRun` previews without submitting).
+- **`madchamber_install_bmad`** — install official BMAD packages headless
+  (`npx bmad-method install -m method -t opencode -y`) when a machine has no
+  BMAD yet; prereq-checked (Node/npx + uv), `dryRun` previews the command.
 - **`madchamber_install_agent`** — (re)install the global picker agent above and
   report its path (setup does this automatically).
 

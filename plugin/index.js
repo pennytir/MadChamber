@@ -9,7 +9,7 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v4";
+const AGENT_VERSION = "madchamber-agent v5";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
@@ -336,6 +336,47 @@ tools.push({
     const file = await installAgent();
     const skills = await installSkills();
     return { content: `MadChamber agent installed at ${file}\nPackaged skills installed (${skills.length}): ${skills.join(", ")}\nAgent appears in the picker for new sessions (mode: all); skills appear in the $ skill menu. Routing: madchamber-autonomous skill + madchamber_status/run/file_issue tools.` };
+  },
+});
+
+tools.push({
+  name: "madchamber_install_bmad",
+  description: "Install official BMAD Method packages into a project (npx bmad-method install, headless) when the machine/project has no BMAD yet. Defaults: module `method`, tool target `opencode`. Previews the exact command with dryRun=true. Requires Node 22+ (npx) and uv on PATH; reports a clear error instead of running when either is missing. After install, run bmad setup (madchamber-setup skill) and verify with madchamber_status.",
+  input: {
+    type: "object",
+    properties: {
+      directory: { type: "string", description: "Project directory (defaults to cwd)" },
+      modules: { type: "string", description: "BMAD module codes, e.g. method,creative (default method)" },
+      tool: { type: "string", description: "Coding-agent target id for the installer (default opencode)" },
+      dryRun: { type: "boolean", description: "Preview command + prerequisites without installing" },
+      timeoutMs: { type: "number", description: "Install timeout, default 600000" },
+    },
+  },
+  async execute(input) {
+    const { execFile } = await nimports();
+    const dir = input?.directory || process.cwd();
+    const modules = String(input?.modules || "method");
+    const tool = String(input?.tool || "opencode");
+    const args = ["-y", "bmad-method", "install", "-m", modules, "-t", tool, "-y", "--no-telemetry"];
+    const cmd = `npx ${args.join(" ")}`;
+    const probe = async (bin, args2) => {
+      try { await execFile(bin, args2, { cwd: dir, timeout: 20000 }); return true; }
+      catch { return false; }
+    };
+    const hasNpx = await probe("npx", ["--version"]);
+    const hasUv = await probe("uv", ["--version"]);
+    const prereq = `prereqs: npx ${hasNpx ? "found" : "MISSING (install Node 22+)"} · uv ${hasUv ? "found" : "MISSING (install: https://docs.astral.sh/uv/getting-started/installation/)"}`;
+    if (input?.dryRun) return { content: `dry run — would run in ${dir}:\n${cmd}\n${prereq}` };
+    if (!hasNpx || !hasUv) return { content: `Cannot install BMAD yet:\n${cmd}\n${prereq}\nFix prerequisites, then retry madchamber_install_bmad.` };
+    try {
+      const timeout = Number(input?.timeoutMs) > 0 ? Number(input.timeoutMs) : 600000;
+      const { stdout, stderr } = await execFile("npx", args, { cwd: dir, timeout, maxBuffer: 8 * 1024 * 1024 });
+      const tail = `${stdout}\n${stderr}`.slice(-3000);
+      return { content: `BMAD install finished in ${dir} (${cmd}).\n${prereq}\n\n${tail}\nNext: run bmad setup (madchamber-setup skill), then madchamber_status to verify _bmad-output/.` };
+    } catch (e) {
+      const out = `${e?.stdout || ""}\n${e?.stderr || ""}`.slice(-2000);
+      return { content: `BMAD install failed (${cmd}): ${String(e?.message || e).slice(0, 300)}\n${prereq}\n\n${out}` };
+    }
   },
 });
 

@@ -26,7 +26,7 @@ function registered() {
 test("plugin registers status, autonomous run, file-issue, and install-agent tools", () => {
   assert.equal(plugin.id, "madchamber");
   const names = registered().map((t) => t.name).sort();
-  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_install_agent", "madchamber_run", "madchamber_status"]);
+  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_install_agent", "madchamber_install_bmad", "madchamber_run", "madchamber_status"]);
 });
 
 test("setup installs a picker-visible global madchamber agent (mode: all) with routing", async () => {
@@ -94,4 +94,11 @@ test("madchamber_file_issue dry run composes template body without gh", async ()
   assert.match(content, /gh issue create --repo pennytir\/MadChamber/);
   assert.match(content, /## Steps to reproduce/);
   assert.match(content, /open board/);
+});
+
+test("madchamber_install_bmad dry run previews official installer command", async () => {
+  const tool = registered().find((t) => t.name === "madchamber_install_bmad");
+  const { content } = await tool.execute({ directory: "/tmp", dryRun: true }, {});
+  assert.match(content, /npx -y bmad-method install -m method -t opencode -y/);
+  assert.match(content, /prereqs:/);
 });
