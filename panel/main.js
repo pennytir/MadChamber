@@ -1,10 +1,10 @@
 "use strict";
 (() => {
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/api-version.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/api-version.js
   var OPENCHAMBER_SDK_CHANNEL = "openchamber.sdk";
   var OPENCHAMBER_SDK_API_VERSION = 1;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/scrollbar-style.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/scrollbar-style.js
   var GUEST_SCROLLING_ATTRIBUTE = "data-oc-scrolling";
   var GUEST_SCROLLBAR_CSS = `
 :root {
@@ -64,15 +64,15 @@
   }
   var GUEST_SCROLLBAR_SCRIPT = `(${installGuestScrollbarActivity.toString()})(document);`;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/workspace.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/workspace.js
   var GUEST_STORAGE_KEY_MAX = 128;
   var GUEST_STORAGE_VALUE_BYTES = 65536;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/shells.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/shells.js
   var GUEST_SHELL_ID_MAX = 128;
   var GUEST_SHELL_OUTPUT_TAIL_MAX = 65536;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/microphone.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/microphone.js
   var GUEST_MICROPHONE_SAMPLE_RATE_MIN = 8e3;
   var GUEST_MICROPHONE_SAMPLE_RATE_MAX = 192e3;
   var GUEST_MICROPHONE_OPEN_TIMEOUT_MS = 12e4;
@@ -117,7 +117,7 @@
     };
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/status-controls.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/status-controls.js
   var GUEST_STATUS_CONTROLS_MAX = 4;
   var GUEST_STATUS_CONTROL_ID = /^[a-z][a-z0-9-]{0,39}$/;
   var GUEST_STATUS_CONTROL_LABEL_MAX = 60;
@@ -160,12 +160,12 @@
     return true;
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/manifest.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/manifest.js
   var GUEST_PROVIDER_LOGO_BYTES_MAX = 1024 * 1024;
   var TRACKER_URL_TOKENS = ["{id}", "{segment}", "{segments+}"];
   var TRACKER_URL_TOKEN_SET = new Set(TRACKER_URL_TOKENS);
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/session-events.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/session-events.js
   var GUEST_SESSION_EVENT_TYPES = [
     "turn-finished",
     "turn-failed",
@@ -179,11 +179,11 @@
   var SESSION_EVENTS_IDLE_MS = 10 * 6e4;
   var EVENT_TYPES = new Set(GUEST_SESSION_EVENT_TYPES);
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/service-host.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/service-host.js
   var SERVICE_SCHEDULE_IDLE_MS = 10 * 6e4;
   var MENTIONS_IDLE_MS = 10 * 6e4;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/file-editor.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/file-editor.js
   var GUEST_FILE_EDITOR_CONTENT_MAX = 2e7;
   var GUEST_FILE_EDITOR_VERSION_MAX = 256;
   var fileEditorPayloadSize = (value) => "bytes" in value ? value.bytes.byteLength : value.content.length;
@@ -202,7 +202,7 @@
     return true;
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/popover.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/popover.js
   var GUEST_POPOVER_ID = /^[A-Za-z0-9_-]{1,80}$/;
   var GUEST_POPOVER_COORDINATE_MAX = 1e5;
   var GUEST_POPOVER_WIDTH_MIN = 160;
@@ -245,13 +245,32 @@
     }
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/contract.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/navigation.js
+  var GUEST_COMMIT_SHA = /^[0-9a-f]{7,64}$/i;
+  var isGuestCommitSha = (value) => GUEST_COMMIT_SHA.test(value);
+  var GUEST_WALKTHROUGH_BASE_MAX = 255;
+  var guestNavigationCalls = (request, nextId2, refuse) => ({
+    openSurface: (surfaceId, options) => request({
+      channel: OPENCHAMBER_SDK_CHANNEL,
+      v: OPENCHAMBER_SDK_API_VERSION,
+      type: "open-surface",
+      id: nextId2(),
+      payload: options === void 0 ? { surfaceId } : { surfaceId, options }
+    }),
+    openCommit: (sha) => isGuestCommitSha(sha) ? request({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: "open-commit", id: nextId2(), payload: { sha } }) : refuse("Commit id must be 7 to 64 hex characters."),
+    openWalkthrough: ({ base: base2 }) => {
+      const trimmed = base2.trim();
+      if (!trimmed || trimmed.length > GUEST_WALKTHROUGH_BASE_MAX)
+        return refuse(`Base must contain 1 to ${GUEST_WALKTHROUGH_BASE_MAX} characters.`);
+      return request({ channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION, type: "open-walkthrough", id: nextId2(), payload: { base: trimmed } });
+    }
+  });
+
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/contract.js
   var GUEST_BLOCK_ANSWER_MAX = 2e3;
   var GUEST_FILE_STAT_KINDS = ["file", "directory", "other", "missing"];
   var isStartSessionResult = (value) => Boolean(value && "sessionId" in value);
   var isPromptResult = (value) => Boolean(value && "sent" in value && !("sessionId" in value));
-  var GUEST_COMMIT_SHA = /^[0-9a-f]{7,64}$/i;
-  var isGuestCommitSha = (value) => GUEST_COMMIT_SHA.test(value);
   var GUEST_TOAST_MAX = 500;
   var GUEST_CLIPBOARD_TEXT_MAX = 32e3;
   var GUEST_COMPOSE_TEXT_MAX = 16e3;
@@ -393,7 +412,6 @@
   };
   var serviceStatusSet = new Set(SERVICE_STATUS_VALUES);
   var isServiceStatusResult = (value) => Boolean(value && "status" in value && serviceStatusSet.has(String(value.status)) && !("body" in value));
-  var isGuestRequestResult = (value) => Boolean(value && "status" in value && "body" in value && Number.isInteger(value.status));
   var isFileReadResult = (value) => Boolean(value && "content" in value && String(value.content) === value.content);
   var isFileWriteResult = (value) => Boolean(value && "written" in value && value.written === true);
   var isFileListResult = (value) => Boolean(value && "entries" in value && Array.isArray(value.entries));
@@ -464,7 +482,133 @@
     return wire;
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/host.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/session-links.js
+  var guestSessionLinkCalls = (request, nextId2, refuse, hostSupportsTargets) => {
+    const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION };
+    const badTarget = (sessionId) => sessionId !== void 0 && (!sessionId.trim() || sessionId.length > 1024);
+    const unsupported = () => refuse("UNSUPPORTED", "This OpenChamber cannot target a session or remove a link.");
+    return {
+      sessionLink: (payload) => {
+        if (badTarget(payload.sessionId))
+          return refuse("HOST_REJECTED", "Identity must contain 1 to 1024 characters.");
+        if (payload.sessionId !== void 0 && !hostSupportsTargets())
+          return unsupported();
+        return request({ ...envelope, type: "session-link", id: nextId2(), payload: { ...clampAttachRequest(payload), sessionId: payload.sessionId } });
+      },
+      sessionUnlink: ({ url, sessionId }) => {
+        if (badTarget(sessionId))
+          return refuse("HOST_REJECTED", "Identity must contain 1 to 1024 characters.");
+        if (!hostSupportsTargets())
+          return unsupported();
+        const address = url.trim().slice(0, GUEST_ATTACH_URL_MAX);
+        if (!address)
+          return refuse("BAD_PATH", "A link URL is required.");
+        return request({ ...envelope, type: "session-unlink", id: nextId2(), payload: { url: address, sessionId } });
+      }
+    };
+  };
+
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/service-bytes.js
+  var GUEST_SERVICE_BYTES_MAX = 67108864;
+  var GUEST_SERVICE_BYTES_TIMEOUT_MS = 3e5;
+  var isGuestRequestResult = (value) => Boolean(value && "status" in value && "body" in value && Number.isInteger(value.status));
+  var isGuestServiceBytesResult = (value) => Boolean(value && "status" in value && "bytes" in value && Number.isInteger(value.status) && value.bytes instanceof Uint8Array);
+  var guestServiceRequestCall = (send, nextId2, refuse, rejectBadPath2, hostMovesBytes) => {
+    async function serviceRequest(payload) {
+      if (!isGuestRequestPath(payload.path))
+        return rejectBadPath2();
+      const wantsBytes = payload.responseType === "bytes";
+      const binary = payload.bytes !== void 0 || wantsBytes;
+      if (binary && !hostMovesBytes()) {
+        return refuse("UNSUPPORTED", "This OpenChamber cannot move bytes between a panel and its service.");
+      }
+      if (payload.bytes !== void 0) {
+        if (!(payload.bytes instanceof Uint8Array) || payload.body !== void 0 || payload.method === "GET") {
+          return refuse("HOST_REJECTED", "Send bytes as a Uint8Array, without a body, on a method other than GET.");
+        }
+        if (payload.bytes.byteLength > GUEST_SERVICE_BYTES_MAX) {
+          return refuse("FILE_TOO_LARGE", `Bytes are over ${GUEST_SERVICE_BYTES_MAX}.`);
+        }
+      }
+      const message = {
+        channel: OPENCHAMBER_SDK_CHANNEL,
+        v: OPENCHAMBER_SDK_API_VERSION,
+        type: "service-request",
+        id: nextId2(),
+        payload
+      };
+      const result = await (binary ? send(message, GUEST_SERVICE_BYTES_TIMEOUT_MS) : send(message));
+      if (wantsBytes) {
+        if (isGuestServiceBytesResult(result))
+          return result;
+      } else if (isGuestRequestResult(result)) {
+        return result;
+      }
+      return refuse("HOST_REJECTED", "Host service request result was empty.");
+    }
+    return serviceRequest;
+  };
+
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/project-icon.js
+  var isGuestProjectIcon = (value) => {
+    if (!value || Object(value) !== value)
+      return false;
+    const icon2 = value;
+    if (icon2.kind === "image") {
+      const mime = String(icon2.mime);
+      const dataUrl = String(icon2.dataUrl);
+      const background = icon2.background === null ? null : String(icon2.background);
+      return mime === icon2.mime && mime.length > 0 && dataUrl === icon2.dataUrl && dataUrl.startsWith("data:") && (background === null || background === icon2.background);
+    }
+    if (icon2.kind === "symbol") {
+      const symbol = String(icon2.symbol);
+      const color = icon2.color === null ? null : String(icon2.color);
+      return symbol === icon2.symbol && symbol.length > 0 && (color === null || color === icon2.color);
+    }
+    return false;
+  };
+
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/workspace-client.js
+  var guestWorkspaceCalls = (send, nextId2, requireIdentity, refuse) => {
+    const envelope = { channel: OPENCHAMBER_SDK_CHANNEL, v: OPENCHAMBER_SDK_API_VERSION };
+    const readWorkspace = async (query2) => {
+      if (query2.kind !== "projects")
+        requireIdentity(query2.projectId);
+      const result = await send({ ...envelope, type: "workspace-read", id: nextId2(), payload: query2 });
+      if (!result || !("kind" in result) || !("state" in result) || result.kind !== query2.kind)
+        return refuse("Host did not return workspace data.");
+      return result;
+    };
+    return {
+      listProjects: async () => {
+        const result = await readWorkspace({ kind: "projects" });
+        if (result.kind !== "projects")
+          return refuse("Expected projects.");
+        return result;
+      },
+      getProjectIcon: async (projectId) => {
+        requireIdentity(projectId);
+        const result = await send({ ...envelope, type: "project-icon", id: nextId2(), payload: { projectId } });
+        if (!isGuestProjectIcon(result))
+          return refuse("Host did not return a project icon.");
+        return result;
+      },
+      listWorktrees: async (projectId) => {
+        const result = await readWorkspace({ kind: "worktrees", projectId });
+        if (result.kind !== "worktrees")
+          return refuse("Expected worktrees.");
+        return result;
+      },
+      listSessions: async (projectId) => {
+        const result = await readWorkspace({ kind: "sessions", projectId });
+        if (result.kind !== "sessions")
+          return refuse("Expected sessions.");
+        return result;
+      }
+    };
+  };
+
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/host.js
   var isKeyEvent = (event) => "key" in event && "metaKey" in event && "ctrlKey" in event;
   var isSaveShortcut = (event) => (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "s";
   var HostRequestError = class extends Error {
@@ -656,6 +800,9 @@
           lastReady = { ...lastReady, item: message.payload.item };
         }
         emit(itemListeners, message.payload.item);
+        const receipt = event.ports[0];
+        receipt?.postMessage(null);
+        receipt?.close();
         return;
       }
       if (message.type === "status-control-event") {
@@ -908,15 +1055,6 @@
       if (!value.trim() || value.length > maximum)
         throw new HostRequestError("HOST_REJECTED", `Identity must contain 1 to ${maximum} characters.`);
     };
-    const readWorkspace = async (query2) => {
-      if (query2.kind !== "projects")
-        requireIdentity(query2.projectId);
-      const result = await send({ ...envelope, type: "workspace-read", id: nextId(ids), payload: query2 });
-      if (!result || !("kind" in result) || !("state" in result) || result.kind !== query2.kind) {
-        throw new HostRequestError("HOST_REJECTED", "Host did not return workspace data.");
-      }
-      return result;
-    };
     const subscribeWorkspace = async (query2, listener) => {
       if (query2.kind !== "projects")
         requireIdentity(query2.projectId);
@@ -991,24 +1129,7 @@
             actionHandler = null;
         };
       },
-      listProjects: async () => {
-        const result = await readWorkspace({ kind: "projects" });
-        if (result.kind !== "projects")
-          throw new HostRequestError("HOST_REJECTED", "Expected projects.");
-        return result;
-      },
-      listWorktrees: async (projectId) => {
-        const result = await readWorkspace({ kind: "worktrees", projectId });
-        if (result.kind !== "worktrees")
-          throw new HostRequestError("HOST_REJECTED", "Expected worktrees.");
-        return result;
-      },
-      listSessions: async (projectId) => {
-        const result = await readWorkspace({ kind: "sessions", projectId });
-        if (result.kind !== "sessions")
-          throw new HostRequestError("HOST_REJECTED", "Expected sessions.");
-        return result;
-      },
+      ...guestWorkspaceCalls(send, () => nextId(ids), requireIdentity, (message) => Promise.reject(new HostRequestError("HOST_REJECTED", message))),
       onProjects: (listener) => subscribeWorkspace({ kind: "projects" }, (snapshot) => {
         if (snapshot.kind === "projects")
           listener(snapshot);
@@ -1046,9 +1167,9 @@
           throw new HostRequestError("HOST_REJECTED", "Host did not stop the shell.");
         return { stopped: true };
       },
-      openSession: async (sessionId) => {
+      openSession: async (sessionId, options2) => {
         requireIdentity(sessionId);
-        await request({ ...envelope, type: "open-session", id: nextId(ids), payload: { sessionId } });
+        await request({ ...envelope, type: "open-session", id: nextId(ids), payload: { sessionId, messageId: options2?.messageId } });
       },
       storage: {
         get: async (key, options2) => {
@@ -1216,26 +1337,13 @@
         id: nextId(ids),
         payload: { url }
       }),
-      openCommit: (sha) => isGuestCommitSha(sha) ? request({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
-        type: "open-commit",
-        id: nextId(ids),
-        payload: { sha }
-      }) : Promise.reject(new HostRequestError("HOST_REJECTED", "Commit id must be 7 to 64 hex characters.")),
+      ...guestNavigationCalls(request, () => nextId(ids), (message) => Promise.reject(new HostRequestError("HOST_REJECTED", message))),
       answerBlock: (text2) => request({
         channel: OPENCHAMBER_SDK_CHANNEL,
         v: OPENCHAMBER_SDK_API_VERSION,
         type: "block-answer",
         id: nextId(ids),
         payload: { text: text2.trim().slice(0, GUEST_BLOCK_ANSWER_MAX) }
-      }),
-      openSurface: (surfaceId) => request({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
-        type: "open-surface",
-        id: nextId(ids),
-        payload: { surfaceId }
       }),
       writeClipboard: (text2) => request({
         channel: OPENCHAMBER_SDK_CHANNEL,
@@ -1296,13 +1404,7 @@
         }
         return result;
       }),
-      sessionLink: (payload) => request({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
-        type: "session-link",
-        id: nextId(ids),
-        payload: clampAttachRequest(payload)
-      }),
+      ...guestSessionLinkCalls(request, () => nextId(ids), (code, message) => Promise.reject(new HostRequestError(code, message)), () => lastReady?.features?.sessionLinks === true),
       close: () => request({
         channel: OPENCHAMBER_SDK_CHANNEL,
         v: OPENCHAMBER_SDK_API_VERSION,
@@ -1333,18 +1435,7 @@
         }
         return result;
       }),
-      serviceRequest: (payload) => (isGuestRequestPath(payload.path) ? send({
-        channel: OPENCHAMBER_SDK_CHANNEL,
-        v: OPENCHAMBER_SDK_API_VERSION,
-        type: "service-request",
-        id: nextId(ids),
-        payload
-      }) : rejectBadPath()).then((result) => {
-        if (!isGuestRequestResult(result)) {
-          throw new HostRequestError("HOST_REJECTED", "Host service request result was empty.");
-        }
-        return result;
-      }),
+      serviceRequest: guestServiceRequestCall(send, () => nextId(ids), (code, message) => Promise.reject(new HostRequestError(code, message)), rejectBadPath, () => lastReady?.features?.serviceBytes === true),
       serviceStatus: () => send({
         channel: OPENCHAMBER_SDK_CHANNEL,
         v: OPENCHAMBER_SDK_API_VERSION,
@@ -1546,7 +1637,7 @@
     };
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/service-providers.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/service-providers.js
   var BROWSER_CONTROL_ACTIONS = [
     "browser.open",
     "browser.snapshot",
@@ -1568,11 +1659,11 @@
   var TRACKER_PROVIDER_IDLE_MS = 10 * 6e4;
   var QUOTA_PROVIDER_IDLE_MS = 10 * 6e4;
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/service-surface.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/service-surface.js
   var SURFACE_CONTROLLERS = ["none", "agent", "user"];
   var CONTROLLERS = new Set(SURFACE_CONTROLLERS);
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/ui/theme.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/ui/theme.js
   var TOKEN_VARS = [
     ["--oc-bg", "background"],
     ["--oc-elevated", "elevated"],
@@ -1662,7 +1753,7 @@
     }
   };
 
-  // node_modules/.pnpm/@openchamber+sdk@2.7.3/node_modules/@openchamber/sdk/dist/ui/style.js
+  // node_modules/.pnpm/@openchamber+sdk@2.9.1/node_modules/@openchamber/sdk/dist/ui/style.js
   var OC_ALIAS = {
     "surface-background": "bg",
     "surface-elevated": "elevated",

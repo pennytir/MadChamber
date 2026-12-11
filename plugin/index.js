@@ -1,0 +1,251 @@
+// MadChamber OpenCode plugin: BMAD board status, autonomous swarm runs, issue filing.
+// No top-level imports: OpenCode bare-imports this entry from the extension folder,
+// where nothing is installed. Node builtins load lazily inside tool execution.
+
+const ROOTS = [
+  "_bmad-output/planning-artifacts",
+  "_bmad-output/implementation-artifacts",
+  "_bmad-output",
+  "docs",
+];
+
+async function nimports() {
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
+  const cp = await import("node:child_process");
+  const util = await import("node:util");
+  return { fs, path, execFile: util.promisify(cp.execFile) };
+}
+
+function kindOf(p) {
+  const f = p.split("/").pop().toLowerCase();
+  if (/sprint-status/.test(f)) return "sprint";
+  if (/retro/.test(f)) return "retro";
+  if (/^epics?(\.|-|_)/.test(f) || /epics?\.md$/.test(f)) return "epics";
+  if (/prd|product-requirements/.test(f)) return "prd";
+  if (/architecture/.test(f)) return "architecture";
+  if (/ux|design/.test(f)) return "ux";
+  if (/brief|research|discovery|brainstorm/.test(f)) return "brief";
+  if (/qa|test-plan|e2e/.test(f)) return "qa";
+  if (/^\d+-\d+-/.test(f) || /\/stories\//.test(p) || /story/.test(f)) return "story";
+  return "other";
+}
+
+function stageOf(kind, status) {
+  if (kind === "retro") return "done";
+  if (status === "done" && (kind === "story" || kind === "qa")) return "done";
+  return { brief: "analysis", prd: "planning", ux: "solutioning", architecture: "solutioning", epics: "solutioning", sprint: "implementation", story: "implementation", qa: "implementation" }[kind] || "planning";
+}
+
+function parseSprint(content) {
+  const start = content.search(/^development_status:\s*$/m);
+  if (start < 0) return {};
+  const out = {};
+  for (const line of content.slice(start).split("\n").slice(1)) {
+    const m = /^(\s{2,})([\w-]+):\s*(\S+)\s*$/.exec(line);
+    if (!m) { if (line.trim() && !line.startsWith(" ")) break; continue; }
+    out[m[2]] = m[3];
+  }
+  return out;
+}
+
+async function scan(dir) {
+  const { fs, path } = await nimports();
+  const files = [];
+  const queue = ROOTS.map((r) => ({ p: path.join(dir, r), rel: r, depth: 0 }));
+  const seen = new Set(ROOTS);
+  while (queue.length && files.length < 250) {
+    const { p, rel, depth } = queue.shift();
+    let entries;
+    try { entries = await fs.readdir(p, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      if (e.name === "node_modules" || e.name === ".git") continue;
+      const rp = `${rel}/${e.name}`;
+      if (e.isDirectory()) {
+        if (depth < 3 && !seen.has(rp)) { seen.add(rp); queue.push({ p: path.join(p, e.name), rel: rp, depth: depth + 1 }); }
+      } else if (/\.(md|ya?ml)$/i.test(e.name) && (rp.startsWith("_bmad-output/") || rp.startsWith("_bmad/") || /^docs\/(prd|architecture|epics|stories|sprint-status|.*brief.*)/i.test(rp))) {
+        try { files.push({ path: rp, content: await fs.readFile(path.join(p, e.name), "utf8") }); } catch { /* skip unreadable */ }
+      }
+    }
+  }
+  const sprintFile = files.find((f) => kindOf(f.path) === "sprint");
+  const sprint = sprintFile ? parseSprint(sprintFile.content) : {};
+  const seenPaths = new Set();
+  const cards = [];
+  for (const f of files) {
+    if (seenPaths.has(f.path)) continue;
+    seenPaths.add(f.path);
+    const kind = kindOf(f.path);
+    const keyM = /^(\d+-\d+)(?:-|$|\.)/.exec(f.path.split("/").pop());
+    const key = keyM ? keyM[1] : null;
+    const sprintRaw = key ? (sprint[key] ?? Object.entries(sprint).find(([k]) => k.startsWith(`${key}-`))?.[1]) : undefined;
+    const status = String(sprintRaw ?? "unknown").toLowerCase().replace(/_/g, "-");
+    const tasks = [...f.content.matchAll(/^\s*-\s+\[( |x|X)\]\s+/gm)];
+    const done = tasks.filter((m) => m[1].toLowerCase() === "x").length;
+    cards.push({ path: f.path, kind, stage: stageOf(kind, status), status, tasks: `${done}/${tasks.length}` });
+  }
+  let hasBmad = false;
+  try { await fs.stat(path.join(dir, "_bmad")); hasBmad = true; } catch { /* not installed */ }
+  return { cards, hasBmad, hasOutput: files.some((f) => f.path.startsWith("_bmad-output/")) };
+}
+
+function planGroups(goal, lane) {
+  const head = (skill, extra) => `Goal: ${goal}\n\nYou are executing BMAD step "${skill}" via the MadChamber skill "${skill}". ${extra}\nWork in this project. Write your artifact to the path named in your instructions. End with a short summary: artifact path, decisions, blockers.`;
+  const dev = { id: "build", label: "Amelia builds (bmad-build-auto)", prompt: head("madchamber-build", "Implement the change with the smallest complete diff. Run the project checks. If a story file exists for it, tick its checkboxes and set sprint-status to done on success.") };
+  const review = { id: "review", label: "Code review (bmad-code-review)", prompt: head("madchamber-review", "Review the just-built change against its story/acceptance criteria. List blocking findings first with file:line. Fix blockers yourself if they are small, then re-check.") };
+  if (lane === "fast") return [[dev], [review]];
+  return [
+    [
+      { id: "analyze", label: "Mary analyzes (bmad-agent-analyst)", prompt: head("madchamber-analyze", "Write product-brief-<slug>.md under _bmad-output/planning-artifacts/.") },
+      { id: "recon", label: "Codebase recon", prompt: head("madchamber-analyze", "Recon only: map the modules, seams, and existing patterns this goal touches. Write recon-<slug>.md under _bmad-output/planning-artifacts/. Do not change code.") },
+    ],
+    [{ id: "plan", label: "John plans PRD (bmad-agent-pm)", prompt: head("madchamber-plan", "Write prd-<slug>.md under _bmad-output/planning-artifacts/ based on the brief and recon.") }],
+    [
+      { id: "ux", label: "Sally UX (bmad-agent-ux-designer)", prompt: head("madchamber-design", "Write ux-<slug>.md under _bmad-output/planning-artifacts/ if a UI is involved; otherwise write a one-line memo there saying no UI surface.") },
+      { id: "architecture", label: "Winston architects (bmad-agent-architect)", prompt: head("madchamber-design", "Write architecture.md under _bmad-output/planning-artifacts/.") },
+    ],
+    [{ id: "stories", label: "Sofia slices stories (bmad-agent-po)", prompt: head("madchamber-stories", "Write epics.md plus story files and sprint-status.yaml under _bmad-output/.") }],
+    [dev],
+    [review],
+  ];
+}
+
+const tools = [
+  {
+    name: "madchamber_status",
+    description: "Scan this project for BMAD Method artifacts (_bmad-output/, docs/) and return the MadChamber board: cards grouped by stage (analysis/planning/solutioning/implementation/done) with story status from sprint-status.yaml. Use before planning any BMAD work.",
+    input: { type: "object", properties: { directory: { type: "string", description: "Project directory (defaults to cwd)" } } },
+    async execute(input) {
+      const dir = input?.directory || process.cwd();
+      const { cards, hasBmad, hasOutput } = await scan(dir);
+      const byStage = {};
+      for (const c of cards) (byStage[c.stage] ??= []).push(c);
+      const lines = [`BMAD scan of ${dir}`, `setup: _bmad/ ${hasBmad ? "present" : "MISSING"} · _bmad-output/ ${hasOutput ? "present" : "MISSING"} · ${cards.length} artifacts`];
+      if (!hasOutput) lines.push("No BMAD output yet. Install: npx bmad-method install -y, then run bmad setup (madchamber-setup skill).");
+      for (const s of ["analysis", "planning", "solutioning", "implementation", "done"]) {
+        const list = byStage[s] || [];
+        lines.push(`\n${s} (${list.length}):`);
+        for (const c of list) lines.push(`- ${c.path} [${c.kind}${c.status !== "unknown" ? " · " + c.status : ""}] tasks ${c.tasks}`);
+      }
+      return { content: lines.join("\n") };
+    },
+  },
+  {
+    name: "madchamber_run",
+    description: "Autonomously execute a BMAD goal end to end with a parallel agent swarm. mode=spawn runs each phase group with `opencode run --auto` (parallel inside a group, sequential across groups); mode=prompts only writes the swarm prompt files under _bmad-output/madchamber-runs/<id>/ for the calling agent to fan out itself. lane=fast skips planning; lane=full runs analyze→plan→design→stories→build→review.",
+    input: {
+      type: "object",
+      required: ["goal"],
+      properties: {
+        goal: { type: "string", description: "What to build/change" },
+        lane: { type: "string", enum: ["auto", "fast", "full"], description: "Defaults to auto (fast for small goals, full otherwise)" },
+        mode: { type: "string", enum: ["spawn", "prompts"], description: "Defaults to spawn; falls back to prompts if opencode is not found" },
+        directory: { type: "string" },
+        timeoutMs: { type: "number", description: "Per-step timeout, default 600000" },
+      },
+    },
+    async execute(input) {
+      const { fs, path, execFile } = await nimports();
+      const dir = input?.directory || process.cwd();
+      const goal = String(input?.goal || "").trim();
+      if (!goal) return { content: "madchamber_run: goal is required." };
+      const lane = input?.lane && input.lane !== "auto" ? input.lane : (goal.length < 140 && !/system|redesign|platform|migrat|epic/i.test(goal) ? "fast" : "full");
+      const runId = new Date().toISOString().replace(/[:.]/g, "-");
+      const runDir = path.join(dir, "_bmad-output", "madchamber-runs", runId);
+      const promptsDir = path.join(runDir, "prompts");
+      const outputsDir = path.join(runDir, "outputs");
+      await fs.mkdir(promptsDir, { recursive: true });
+      await fs.mkdir(outputsDir, { recursive: true });
+      const groups = planGroups(goal, lane);
+      const results = [];
+      let mode = input?.mode || "spawn";
+      if (mode === "spawn") {
+        try { await execFile("opencode", ["--version"], { cwd: dir, timeout: 15000 }); }
+        catch { mode = "prompts"; }
+      }
+      const timeout = Number(input?.timeoutMs) > 0 ? Number(input.timeoutMs) : 600000;
+      let blocked = false;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const group = groups[gi];
+        const settled = await Promise.all(group.map(async (step) => {
+          const promptPath = path.join(promptsDir, `${step.id}.md`);
+          await fs.writeFile(promptPath, step.prompt, "utf8");
+          if (blocked) return { step: step.id, label: step.label, status: "skipped (earlier group failed)" };
+          if (mode === "prompts") return { step: step.id, label: step.label, status: `prompt written: ${path.relative(dir, promptPath)}` };
+          try {
+            const { stdout, stderr } = await execFile("opencode", ["run", "--auto", "--format", "json", step.prompt], { cwd: dir, timeout, maxBuffer: 8 * 1024 * 1024 });
+            const outPath = path.join(outputsDir, `${step.id}.txt`);
+            await fs.writeFile(outPath, stdout + "\n" + stderr, "utf8");
+            return { step: step.id, label: step.label, status: `done (output: ${path.relative(dir, outPath)})` };
+          } catch (e) {
+            return { step: step.id, label: step.label, status: `FAILED: ${String(e?.message || e).slice(0, 400)}` };
+          }
+        }));
+        results.push(...settled);
+        if (settled.some((r) => r.status.startsWith("FAILED"))) blocked = true;
+      }
+      const summary = [
+        `MadChamber autonomous run ${runId} · lane=${lane} · mode=${mode}`,
+        `goal: ${goal}`,
+        `run folder: ${path.relative(dir, runDir)}`,
+        "",
+        ...results.map((r) => `- [${r.step}] ${r.label}: ${r.status}`),
+        "",
+        mode === "prompts"
+          ? "Next: spawn one subagent per prompt file, parallel within each group in plan order, then call madchamber_status to verify board state."
+          : "Verify with madchamber_status: artifacts written, story statuses, anything blocked.",
+      ].join("\n");
+      await fs.writeFile(path.join(runDir, "summary.txt"), summary, "utf8");
+      return { content: summary };
+    },
+  },
+  {
+    name: "madchamber_file_issue",
+    description: "File a GitHub issue on pennytir/MadChamber (bug/feature/docs) with a template-shaped body via gh. Set dryRun=true to preview the body without submitting.",
+    input: {
+      type: "object",
+      required: ["title", "kind", "summary"],
+      properties: {
+        title: { type: "string" },
+        kind: { type: "string", enum: ["bug", "feature", "docs", "other"] },
+        summary: { type: "string", description: "What happened / what is wanted" },
+        reproduce: { type: "string", description: "Steps to reproduce (bugs)" },
+        expected: { type: "string" },
+        actual: { type: "string" },
+        environment: { type: "string", description: "Extension/OpenChamber/BMAD versions, OS" },
+        directory: { type: "string" },
+        dryRun: { type: "boolean" },
+      },
+    },
+    async execute(input) {
+      const { execFile } = await nimports();
+      const dir = input?.directory || process.cwd();
+      const kind = ["bug", "feature", "docs", "other"].includes(input?.kind) ? input.kind : "other";
+      const label = { bug: "bug", feature: "enhancement", docs: "documentation", other: "question" }[kind];
+      const body = [
+        "## Summary", String(input?.summary || ""), "",
+        ...(kind === "bug" ? ["## Steps to reproduce", String(input?.reproduce || "(not provided)"), "", "## Expected", String(input?.expected || "(not provided)"), "", "## Actual", String(input?.actual || "(not provided)"), ""] : []),
+        "## Environment", String(input?.environment || "(not provided)"), "",
+        "---", "Filed via MadChamber `madchamber_file_issue` — please move BMAD-core bugs to bmad-code-org/BMAD-METHOD and OpenChamber host bugs to openchamber/openchamber.",
+      ].join("\n");
+      if (input?.dryRun) return { content: `dry run — would run:\ngh issue create --repo pennytir/MadChamber --label ${label} --title ${JSON.stringify(input.title)}\n\n${body}` };
+      try {
+        const { stdout } = await execFile("gh", ["issue", "create", "--repo", "pennytir/MadChamber", "--label", label, "--title", String(input.title), "--body", body], { cwd: dir, timeout: 60000 });
+        return { content: `Issue filed: ${stdout.trim()}` };
+      } catch (e) {
+        return { content: `gh issue create failed: ${String(e?.message || e).slice(0, 500)}\n\nBody was:\n${body}` };
+      }
+    },
+  },
+];
+
+export default {
+  id: "madchamber",
+  setup(ctx) {
+    const addAll = (editor) => { for (const t of tools) editor.add(t); };
+    try {
+      if (ctx?.tool && typeof ctx.tool.transform === "function") ctx.tool.transform(addAll);
+      else if (ctx?.tool && typeof ctx.tool.add === "function") for (const t of tools) ctx.tool.add(t);
+    } catch { /* host without tool registration: skills still carry the workflows */ }
+  },
+};

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -14,4 +14,29 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.equal(oc.contributes.service, undefined);
   assert.ok(existsSync(new URL("../panel/index.html", import.meta.url)));
   assert.ok(existsSync(new URL("../assets/madchamber.svg", import.meta.url)));
+  // Packaged skills + autonomous agent plugin ship inside the extension.
+  assert.equal(oc.contributes.skills, "skills");
+  assert.equal(oc.contributes.opencodePlugin, "plugin");
+  assert.ok(existsSync(new URL("../plugin/index.js", import.meta.url)));
+  const skillDirs = readdirSync(new URL("../skills", import.meta.url), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort();
+  assert.deepEqual(skillDirs, [
+    "madchamber-analyze",
+    "madchamber-autonomous",
+    "madchamber-build",
+    "madchamber-design",
+    "madchamber-fast-lane",
+    "madchamber-file-issue",
+    "madchamber-plan",
+    "madchamber-retro",
+    "madchamber-review",
+    "madchamber-setup",
+    "madchamber-stories",
+  ]);
+  for (const name of skillDirs) {
+    const md = readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url), "utf8");
+    assert.match(md, new RegExp(`^---\\nname: ${name}\\ndescription: .+`, "m"), name);
+  }
 });
