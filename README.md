@@ -3,6 +3,7 @@
 [![Verify](https://github.com/pennytir/MadChamber/actions/workflows/verify.yml/badge.svg)](https://github.com/pennytir/MadChamber/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/pennytir/MadChamber?style=social)](https://github.com/pennytir/MadChamber/stargazers)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pennydoescode)
 ![OpenChamber extension](https://img.shields.io/badge/OpenChamber-extension-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![BMAD Method](https://img.shields.io/badge/BMAD-Method-8B5CF6)

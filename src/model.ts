@@ -110,7 +110,7 @@ export const WORKFLOWS: Workflow[] = [
   },
   {
     id: "setup",
-    label: "BMAD setup",
+    label: "Set up BMAD…",
     skill: "bmad",
     prompt:
       "Set up BMAD in this project. Steps: 1) madchamber_status to check for _bmad/. 2) If missing, call madchamber_install_bmad. 3) Run bmad setup once via the bmad agent. 4) Report modules/versions from madchamber_status.\n\n",

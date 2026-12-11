@@ -16,8 +16,10 @@ import {
   type Card,
 } from "./model.js";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
+const BMC_URL = "https://buymeacoffee.com/pennydoescode";
+const CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -98,6 +100,7 @@ root.innerHTML = `
 <footer class="foot">
   <span class="foot-monkey">${MONKEY}</span>
   <span>MadChamber v${VERSION}</span>
+  <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
 <div id="mini" class="mini" hidden>
@@ -659,6 +662,7 @@ for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   $("#workflows").append(b);
 }
 $("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {}));
+$("#bmc").addEventListener("click", () => void host.openUrl(BMC_URL).catch(() => {}));
 $("#example-try").addEventListener("click", () => {
   goalEl.value = "Add an example search page";
   const wf = WORKFLOWS.find((w) => w.id === "annoyed")!;

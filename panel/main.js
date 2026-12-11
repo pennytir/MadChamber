@@ -5972,7 +5972,7 @@ Please report this to https://github.com/markedjs/marked.`;
     },
     {
       id: "setup",
-      label: "BMAD setup",
+      label: "Set up BMAD\u2026",
       skill: "bmad",
       prompt: "Set up BMAD in this project. Steps: 1) madchamber_status to check for _bmad/. 2) If missing, call madchamber_install_bmad. 3) Run bmad setup once via the bmad agent. 4) Report modules/versions from madchamber_status.\n\n"
     }
@@ -6159,8 +6159,10 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
+  var BMC_URL = "https://buymeacoffee.com/pennydoescode";
+  var CUP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>`;
   var MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
   var WORKFLOW_AGENT = {
     annoyed: "bmad-agent-dev",
@@ -6228,6 +6230,7 @@ Please report this to https://github.com/markedjs/marked.`;
 <footer class="foot">
   <span class="foot-monkey">${MONKEY}</span>
   <span>MadChamber v${VERSION}</span>
+  <button id="bmc" type="button" class="bmc-btn">${CUP}<span>Buy me a coffee</span></button>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
 </footer>
 <div id="mini" class="mini" hidden>
@@ -6827,6 +6830,8 @@ Suggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else
     $2("#workflows").append(b);
   }
   $2("#repo").addEventListener("click", () => void host.openUrl(REPO_URL).catch(() => {
+  }));
+  $2("#bmc").addEventListener("click", () => void host.openUrl(BMC_URL).catch(() => {
   }));
   $2("#example-try").addEventListener("click", () => {
     goalEl.value = "Add an example search page";
