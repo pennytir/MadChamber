@@ -9,12 +9,13 @@ const ROOTS = [
   "docs",
 ];
 
-const AGENT_VERSION = "madchamber-agent v1";
+const AGENT_VERSION = "madchamber-agent v2";
 const AGENT_CONTENT = `---
 name: madchamber
 description: BMAD Method autonomous operator — routes goals through MadChamber skills (analyze, plan, design, stories, build, review, retro) and the madchamber_run swarm. Use for any BMAD/board work.
 mode: all
 color: "#8B5CF6"
+icon: "🐵"
 ---
 
 <!-- ${AGENT_VERSION} -->
