@@ -83,7 +83,7 @@ test("every workflow names a real BMAD v7 skill", () => {
   const skills = new Set([
     "bmad", "bmad-build", "bmad-build-auto", "bmad-code-review", "bmad-retrospective",
     "bmad-agent-analyst", "bmad-agent-pm", "bmad-agent-ux-designer", "bmad-agent-architect",
-    "bmad-agent-po", "bmad-agent-dev", "madchamber-annoyed",
+    "bmad-agent-po", "bmad-agent-dev", "annoyed",
   ]);
   for (const w of WORKFLOWS) assert.ok(skills.has(w.skill), w.id);
   assert.ok(WORKFLOWS.some((w) => w.id === "fast-lane"));

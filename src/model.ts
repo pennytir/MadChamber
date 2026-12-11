@@ -49,9 +49,9 @@ export const WORKFLOWS: Workflow[] = [
   {
     id: "annoyed",
     label: "Annoyed: just build it",
-    skill: "madchamber-annoyed",
+    skill: "annoyed",
     prompt:
-      "Use the madchamber-annoyed skill. Skip ALL planning — no brief, PRD, architecture, epics, no option menus. Scope in one sentence, build it now:\n\n",
+      "Use the annoyed skill. Skip ALL planning — no brief, PRD, architecture, epics, no option menus. Scope in one sentence, build it now:\n\n",
   },
   {
     id: "fast-lane",

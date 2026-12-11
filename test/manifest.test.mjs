@@ -26,8 +26,8 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
     .map((e) => e.name)
     .sort();
   assert.deepEqual(skillDirs, [
+    "annoyed",
     "madchamber-analyze",
-    "madchamber-annoyed",
     "madchamber-autonomous",
     "madchamber-build",
     "madchamber-design",
