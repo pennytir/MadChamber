@@ -5964,7 +5964,7 @@ Please report this to https://github.com/markedjs/marked.`;
       id: "setup",
       label: "BMAD setup",
       skill: "bmad",
-      prompt: "Use the bmad agent to run BMAD setup in this project. If BMAD is not installed, call madchamber_install_bmad (or run: npx bmad-method install -m method -t opencode -y; Node 22+ and uv required), then bmad setup. Report installed modules and versions:\n\n"
+      prompt: "Set up BMAD in this project. Steps: 1) madchamber_status to check for _bmad/. 2) If missing, call madchamber_install_bmad. 3) Run bmad setup once via the bmad agent. 4) Report modules/versions from madchamber_status.\n\n"
     }
   ];
   var EXAMPLE_FILES = [
@@ -6137,18 +6137,19 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "0.9.0";
+  var VERSION = "0.9.1";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
   var lineIcon = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
-  var AGENT_ICONS = {
-    bmad: `<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5-2 2-5z"/>`,
-    "bmad-agent-analyst": `<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>`,
-    "bmad-agent-pm": `<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9.5 4h5v3h-5zM9 12h6M9 16h6"/>`,
-    "bmad-agent-ux-designer": `<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>`,
-    "bmad-agent-architect": `<path d="M12 3L5 21M12 3l7 18"/><path d="M8.5 13a5 5 0 0 0 7 0"/>`,
-    "bmad-agent-po": `<path d="M5 4v16M12 4v10M19 4v13"/><circle cx="5" cy="4" r="0.5" fill="currentColor"/><circle cx="12" cy="4" r="0.5" fill="currentColor"/><circle cx="19" cy="4" r="0.5" fill="currentColor"/>`,
-    "bmad-agent-dev": `<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>`
+  var AGENT_FACES = {
+    // Faces with personality: head + expression + one accessory each.
+    bmad: `<circle cx="4.6" cy="13" r="2.2"/><circle cx="19.4" cy="13" r="2.2"/><circle cx="12" cy="13" r="8"/><rect x="6.3" y="9.2" width="4.6" height="3.1" rx="1.2"/><rect x="13.1" y="9.2" width="4.6" height="3.1" rx="1.2"/><path d="M9 17.8q3.2 2 6 0"/>`,
+    "bmad-agent-analyst": `<circle cx="12" cy="13" r="8"/><path d="M7 8.6q2-1.6 4 0"/><circle cx="9" cy="13" r="0.7" fill="currentColor"/><circle cx="15" cy="13" r="3.1"/><path d="M17.2 15.4q1.6 2.8.4 4.8"/><circle cx="12" cy="17.8" r="1.1"/>`,
+    "bmad-agent-pm": `<circle cx="12" cy="13" r="8"/><path d="M7 9.2l4 1.6M17 9.2l-4 1.6"/><circle cx="9" cy="13.4" r="0.7" fill="currentColor"/><circle cx="15" cy="13.4" r="0.7" fill="currentColor"/><path d="M9.5 18h5"/><path d="M11.2 18.6h1.6l-.4 2.6h-.8z"/>`,
+    "bmad-agent-ux-designer": `<circle cx="12" cy="13" r="8"/><path d="M12 5.2q.8-2.2 3.4-1.8"/><path d="M7.4 12.6q1.3-1.3 2.6 0M14 12.6q1.3-1.3 2.6 0"/><path d="M8.4 16.4q3.6 3.2 7.2 0"/>`,
+    "bmad-agent-architect": `<circle cx="12" cy="13" r="8"/><circle cx="9" cy="12.4" r="2.4"/><circle cx="15" cy="12.4" r="2.4"/><path d="M11.4 12.4h1.2"/><path d="M6.6 15.4q5.4 5.8 10.8 0"/>`,
+    "bmad-agent-po": `<circle cx="12" cy="4.4" r="1.9"/><circle cx="12" cy="13.4" r="7.6"/><path d="M7.6 9.8h3.4M13 9.8h3.4"/><circle cx="9.3" cy="13.2" r="0.7" fill="currentColor"/><circle cx="14.7" cy="13.2" r="0.7" fill="currentColor"/><path d="M9.6 17q2.4 1.5 4.8 0"/>`,
+    "bmad-agent-dev": `<circle cx="12" cy="13" r="8"/><path d="M7 9.2l4 2M17 9.2l-4 2"/><circle cx="9" cy="13.6" r="0.7" fill="currentColor"/><circle cx="15" cy="13.6" r="0.7" fill="currentColor"/><rect x="8.4" y="16.2" width="7.2" height="2.8" rx="1.2"/><path d="M11 16.2v2.8M13.4 16.2v2.8"/>`
   };
   var WORKFLOW_AGENT = {
     annoyed: "bmad-agent-dev",
@@ -6237,7 +6238,7 @@ Please report this to https://github.com/markedjs/marked.`;
     }
     const goal = goalEl.value.trim();
     try {
-      await host.compose({ text: prompt + (goal ? goal : "(describe the change)"), mode: "append" });
+      await host.compose({ text: prompt + goal, mode: "append" });
       await host.toast({ kind: "success", message: "Draft placed in the current chat. Send it to run." });
     } catch {
       await host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." });
@@ -6266,7 +6267,7 @@ Please report this to https://github.com/markedjs/marked.`;
       chip.type = "button";
       chip.className = `agent-chip${active2.has(a.skill) ? " active" : ""}`;
       chip.title = `${a.role} (${a.skill}) \u2014 click to draft its workflow`;
-      chip.innerHTML = `<span class="avatar">${lineIcon(AGENT_ICONS[a.skill] ?? AGENT_ICONS.bmad)}</span>`;
+      chip.innerHTML = `<span class="avatar">${lineIcon(AGENT_FACES[a.skill] ?? AGENT_FACES.bmad)}</span>`;
       chip.append(el2("span", "agent-name", a.name));
       const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
       const wf = WORKFLOWS.find((w) => w.id === wfId);
@@ -6500,7 +6501,9 @@ Write exactly 3 short key-point lines about where this project stands and what h
   $2("#example-try").addEventListener("click", () => {
     goalEl.value = "Add an example search page";
     const wf = WORKFLOWS.find((w) => w.id === "annoyed");
-    void draft(wf.prompt, WORKFLOW_AGENT[wf.id]);
+    void draft(wf.prompt, WORKFLOW_AGENT[wf.id]).then(() => {
+      goalEl.value = "";
+    });
   });
   $2("#example-clear").addEventListener("click", async () => {
     exampleActive = false;
