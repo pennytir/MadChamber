@@ -113,7 +113,7 @@ hand off to the next persona instead of doing their planning. Verify by files
 on disk, never by self-report.
 `;
 
-async function installAgent(projectDir) {
+async function doInstallAgent(projectDir) {
   const { fs, path } = await nimports();
   const agentsDir = process.env.MADCHAMBER_AGENTS_DIR || path.join(await configDir(), "agents");
   const customs = await readCustomAgents(projectDir || process.cwd());
@@ -127,6 +127,13 @@ async function installAgent(projectDir) {
   await writeIfChanged(file, AGENT_CONTENT);
   for (const a of mergedPersonas(customs)) await writeIfChanged(path.join(agentsDir, `${a.id}.md`), personaContent(a));
   return file;
+}
+
+let installChain = Promise.resolve();
+function installAgent(projectDir) {
+  const run = installChain.then(() => doInstallAgent(projectDir));
+  installChain = run.catch(() => {});
+  return run;
 }
 
 async function installSkills() {
