@@ -1,0 +1,39 @@
+{
+  "name": "madchamber",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/panel.ts --bundle --format=iife --platform=browser --target=es2022 --outfile=panel/main.js",
+    "build:model:test": "esbuild src/model.ts --bundle --format=esm --platform=node --target=node22 --outfile=build/model.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:model:test && node --test test/model.test.mjs test/manifest.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "openchamber": {
+    "apiVersion": 1,
+    "id": "madchamber",
+    "name": "BMAD",
+    "icon": "assets/madchamber.svg",
+    "engines": { "openchamber": ">=2.7.3" },
+    "contributes": {
+      "panel": {
+        "id": "madchamber",
+        "name": "BMAD",
+        "icon": "assets/madchamber.svg",
+        "entry": "panel/index.html",
+        "mobile": true
+      },
+      "page": true,
+      "capabilities": ["prompt", "files"]
+    }
+  },
+  "dependencies": {
+    "@openchamber/sdk": "2.7.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}
