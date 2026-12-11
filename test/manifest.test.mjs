@@ -22,11 +22,10 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   assert.ok(panelHtml.includes("--oc-keyboard"), "keyboard-aware spacing");
   assert.ok(panelHtml.includes("backdrop-filter"), "liquid glass materials");
   assert.ok(readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8").includes('"bmad":'), "chief chip uses DiceBear face");
-  // One avatar everywhere: extension icon file must equal the inline chief face.
-  const avatarsSrc = readFileSync(new URL("../src/avatars.ts", import.meta.url), "utf8");
-  const chiefSvg = avatarsSrc.match(/"bmad": `(<svg[^`]*)`/s)?.[1];
-  assert.ok(chiefSvg, "chief avatar defined in avatars.ts");
-  assert.equal(readFileSync(new URL("../assets/madchamber.svg", import.meta.url), "utf8").trim(), chiefSvg.trim());
+  // Extension icon is a mask-optimized glyph (host renders custom SVG icons monochrome).
+  const iconSvg = readFileSync(new URL("../assets/madchamber.svg", import.meta.url), "utf8");
+  assert.ok(iconSvg.includes('fill-rule="evenodd"'), "icon glyph has face cutout");
+  assert.ok(!iconSvg.includes("<mask"), "icon glyph has no mask element");
   assert.ok(readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8").includes("M8 0C3.58 0 0 3.58 0 8c0"), "official GitHub mark in star button");
   assert.ok(panelHtml.includes("prefers-reduced-transparency"), "reduced-transparency fallback");
   // Footer version in panel must match package version.
