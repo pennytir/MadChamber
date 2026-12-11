@@ -41,7 +41,7 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   const poolFiles = [];
   const walkPool = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const f = `${dir}/${e.name}`; if (e.isDirectory()) walkPool(f); else if (e.name.endsWith(".svg")) poolFiles.push(f); } };
   walkPool(fileURLToPath(new URL("../assets/avatars/pool", import.meta.url)));
-  assert.equal(poolFiles.length, 250, "avatar pool holds 250 generated avatars");
+  assert.equal(poolFiles.length, 750, "avatar pool holds 750 generated avatars");
   assert.ok(existsSync(new URL("../assets/avatars/pool/index.json", import.meta.url)));
   // Packaged skills + autonomous agent plugin ship inside the extension.
   assert.equal(oc.contributes.skills, "skills");

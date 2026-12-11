@@ -62,7 +62,7 @@ that install inside OpenChamber with the extension (see below).
   emotion, bio, color, on/off toggle, reroll avatar, or add your own. The
   **conjure** skill interviews you with the native question tool (10
   questions), assigns an avatar from the packaged DiceBear pool
-  (`assets/avatars/pool/`, 250 CC0 avatars grouped by pronouns × age,
+  (`assets/avatars/pool/`, 750 CC0 avatars grouped by pronouns × age,
   see `pool/index.json`), and installs the agent. Disabled agents are skipped
   by `madchamber_run` and hidden from the picker — work continues with others.
 - **Packaged example** — projects with no BMAD artifacts yet show a dummy

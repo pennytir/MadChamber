@@ -6170,7 +6170,7 @@ Please report this to https://github.com/markedjs/marked.`;
   }
 
   // src/panel.ts
-  var VERSION = "1.1.6";
+  var VERSION = "1.1.7";
   var REPO_URL = "https://github.com/pennytir/MadChamber";
   var BMC_URL = "https://buymeacoffee.com/pennydoescode";
   var STAR = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
@@ -6311,7 +6311,7 @@ Please report this to https://github.com/markedjs/marked.`;
   var prefs = { goal: true, status: false, path: true, custom: "" };
   var personas = PERSONA_DEFS.map((x2) => ({ ...x2 }));
   var POOL_SIZES = {};
-  for (const pr2 of PRONOUN_GROUPS) for (const age of AGE_GROUPS) POOL_SIZES[`${pr2.replace("/", "-")}/${age}`] = pr2 === "we/us" && (age === "middle-aged" || age === "senior") ? 6 : 7;
+  for (let gi = 0; gi < PRONOUN_GROUPS.length; gi++) for (let ai = 0; ai < AGE_GROUPS.length; ai++) POOL_SIZES[`${PRONOUN_GROUPS[gi].replace("/", "-")}/${AGE_GROUPS[ai]}`] = gi * 6 + ai < 30 ? 21 : 20;
   async function saveAgents() {
     if (exampleActive) {
       void host.toast({ kind: "info", message: "Example only \u2014 agent changes are not saved." });
