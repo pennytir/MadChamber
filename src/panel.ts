@@ -2,6 +2,7 @@ import { connectHost, type HostClient } from "@openchamber/sdk";
 import { applyHostReady } from "@openchamber/sdk/ui";
 import { Marked } from "marked";
 import DOMPurify from "dompurify";
+import { AVATARS } from "./avatars.js";
 import {
   AGENTS,
   EXAMPLE_FILES,
@@ -9,12 +10,13 @@ import {
   STAGES,
   WORKFLOWS,
   buildBoard,
+  deriveTags,
   isBmadPath,
   type BmadFile,
   type Card,
 } from "./model.js";
 
-const VERSION = "0.9.3";
+const VERSION = "1.0.0";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const MONKEY = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="15" r="3"/><circle cx="26.5" cy="15" r="3"/><circle cx="16" cy="16" r="10.5"/><path d="M8.5 10.5 L13.5 13"/><path d="M23.5 10.5 L18.5 13"/><circle cx="12" cy="15.5" r="0.6" fill="currentColor"/><circle cx="20" cy="15.5" r="0.6" fill="currentColor"/><path d="M12.5 20 L14.5 23 L16 20.8 L17.5 23 L19.5 20"/><path d="M11 25.5 Q16 28 21 25.5"/></svg>`;
 const lineIcon = (inner: string) =>
@@ -49,6 +51,8 @@ root.innerHTML = `
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
   <button id="refresh" type="button">Refresh</button>
+  <button id="popout" type="button" title="Open as full page">Pop out</button>
+  <button id="minimize" type="button" title="Minimize to ape circle">Minimize</button>
 </header>
 <section id="keypoints" class="keypoints" hidden>
   <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>
@@ -59,6 +63,23 @@ root.innerHTML = `
   <div class="row"><input id="goal" placeholder="e.g. Add password reset flow" />
   <button id="fast" type="button" class="primary">Fast Lane build</button></div>
   <div id="workflows" class="row wrap"></div>
+  <div class="row wrap lane-chips">
+    <button type="button" data-lane="annoyed">Just build it</button>
+    <button type="button" data-lane="plan">Plan first</button>
+    <button type="button" data-lane="review">Review after</button>
+  </div>
+  <ul id="lane-thread" class="lane-thread"></ul>
+  <details class="prefs">
+    <summary>Prompt settings</summary>
+    <label><input type="checkbox" id="pref-goal" checked /> Include goal text</label>
+    <label><input type="checkbox" id="pref-status" /> Include board status</label>
+    <label><input type="checkbox" id="pref-path" /> Include file path (detail actions)</label>
+    <input id="pref-custom" type="text" placeholder="Always add to prompts… e.g. Conventional Commits, pnpm only" />
+  </details>
+</section>
+<section id="memory" class="memory" hidden>
+  <h2>Project memory</h2>
+  <ul id="memory-list"></ul>
 </section>
 <section class="agents-block" aria-label="BMAD agents">
   <h2>BMAD agents</h2>
@@ -78,7 +99,10 @@ root.innerHTML = `
   <span class="foot-monkey">${MONKEY}</span>
   <span>MadChamber v${VERSION}</span>
   <button id="repo" type="button" class="linklike">github.com/pennytir/MadChamber</button>
-</footer>`;
+</footer>
+<div id="mini" class="mini" hidden>
+  <button id="mini-btn" type="button" class="mini-btn" title="Restore MadChamber panel">${MONKEY}<span>MadChamber</span></button>
+</div>`;
 const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 const boardEl = $<HTMLElement>("#board");
 const detailEl = $<HTMLElement>("#detail");
@@ -89,6 +113,11 @@ let cards: Card[] = [];
 let contents = new Map<string, string>();
 let query = "";
 let exampleActive = false;
+let tagFilter = "";
+let manualTags = new Map<string, string[]>();
+const undoStack: { path: string; prev: string }[] = [];
+type Prefs = { goal: boolean; status: boolean; path: boolean; custom: string };
+let prefs: Prefs = { goal: true, status: false, path: true, custom: "" };
 
 const escapeHtml = (t: string) =>
   t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -116,18 +145,41 @@ function el(tag: string, cls: string, text?: string): HTMLElement {
 let lastAgentSkill: string | null = null;
 let lastHasOutput = false;
 
-async function draft(prompt: string, agentSkill?: string): Promise<void> {
+async function draft(prompt: string, agentSkill?: string, filePath?: string): Promise<boolean> {
   if (agentSkill) {
     lastAgentSkill = agentSkill;
     renderAgents();
   }
   const goal = goalEl.value.trim();
+  let text = prompt;
+  if (prefs.goal && goal) text += goal;
+  if (filePath && prefs.path) text += `\nFile: ${filePath}`;
+  if (prefs.status && cards.length) {
+    const live = cards.filter((c) => c.status === "in-progress" || c.status === "review").length;
+    text += `\nBoard: ${cards.length} artifacts, ${live} in flight.`;
+  }
+  if (prefs.custom.trim()) text += `\n${prefs.custom.trim()}`;
   try {
-    await host.compose({ text: prompt + goal, mode: "append" });
+    await host.compose({ text, mode: "append" });
     await host.toast({ kind: "success", message: "Draft placed in the current chat. Send it to run." });
+    return true;
   } catch {
     await host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." });
+    return false;
   }
+}
+
+function laneBubble(who: "user" | "assistant", text: string): void {
+  const li = el("li", `bubble ${who}`, text);
+  $("#lane-thread").append(li);
+  li.scrollIntoView({ block: "nearest" });
+}
+
+async function laneDraft(prompt: string, agentSkill: string, label: string): Promise<void> {
+  const goal = goalEl.value.trim();
+  laneBubble("user", goal || label);
+  const ok = await draft(prompt, agentSkill);
+  laneBubble("assistant", ok ? `Drafted to your chat — send it there. Tweaks? Buttons above re-draft instantly.` : `Could not draft — open a chat session first, then retry.`);
 }
 
 function activeAgents(): Set<string> {
@@ -154,13 +206,14 @@ function renderAgents(): void {
     chip.type = "button";
     chip.className = `agent-chip${active.has(a.skill) ? " active" : ""}`;
     chip.title = `${a.role} (${a.skill}) — click to draft its workflow`;
-    chip.innerHTML = `<span class="avatar">${lineIcon(AGENT_FACES[a.skill] ?? AGENT_FACES.bmad!)}</span>`;
+    chip.innerHTML = `<span class="avatar">${AVATARS[a.skill] ?? MONKEY}</span>`;
     chip.append(el("span", "agent-name", a.name));
     const wfId = Object.entries(WORKFLOW_AGENT).find(([, s]) => s === a.skill)?.[0];
     const wf = WORKFLOWS.find((w) => w.id === wfId);
     chip.addEventListener("click", () => void draft(wf?.prompt ?? "", a.skill));
     row.append(chip);
   }
+  $("#mini-btn").classList.toggle("glow", active.size > 0);
 }
 
 function fingerprint(list: Card[]): string {
@@ -246,18 +299,38 @@ async function walk(host: HostClient): Promise<BmadFile[]> {
   return files;
 }
 
+function allTags(card: Card): string[] {
+  return [...new Set([...deriveTags(card), ...(manualTags.get(card.path) ?? [])])];
+}
+
+function snippetFor(card: Card): string {
+  if (!query) return "";
+  const content = contents.get(card.path) ?? "";
+  const line = content.split("\n").find((l) => l.toLowerCase().includes(query));
+  return line ? line.trim().slice(0, 140) : "";
+}
+
 function renderBoard(): void {
   boardEl.replaceChildren();
   detailEl.hidden = true;
   boardEl.hidden = false;
   for (const stage of STAGES) {
-    const list = cards.filter(
-      (c) => c.stage === stage.id && c.title.toLowerCase().includes(query),
-    );
+    const list = cards.filter((c) => {
+      if (c.stage !== stage.id) return false;
+      if (tagFilter && !allTags(c).includes(tagFilter)) return false;
+      if (!query) return true;
+      return c.title.toLowerCase().includes(query) || (contents.get(c.path) ?? "").toLowerCase().includes(query);
+    });
     const sec = el("section", "stage");
     const h = el("h2", "", `${stage.label} `);
     h.append(el("span", "muted small", `· ${stage.hint} (${list.length})`));
     sec.append(h);
+    if (tagFilter && stage.id === STAGES[0]!.id) {
+      const clear = el("button", "tag-chip active", `filter: ${tagFilter} ×`) as HTMLButtonElement;
+      clear.type = "button";
+      clear.addEventListener("click", () => { tagFilter = ""; renderBoard(); });
+      sec.append(clear);
+    }
     if (!list.length) {
       sec.append(el("p", "empty", "Nothing here yet."));
     }
@@ -269,11 +342,42 @@ function renderBoard(): void {
       btn.append(el("span", "muted small", meta));
       if (card.tasksTotal > 0)
         btn.append(el("span", "muted small", `${card.tasksDone}/${card.tasksTotal} tasks`));
+      const snip = snippetFor(card);
+      if (snip) btn.append(el("span", "muted small snippet", snip));
+      const tagRow = el("span", "tag-row");
+      for (const t of allTags(card).slice(0, 5)) {
+        const chip = el("span", `tag-chip${manualTags.get(card.path)?.includes(t) ? " manual" : ""}`, t);
+        chip.title = "Click card actions in detail to manage tags; click chip to filter";
+        chip.addEventListener("click", (ev) => { ev.stopPropagation(); tagFilter = t; renderBoard(); });
+        tagRow.append(chip);
+      }
+      if (tagRow.children.length) btn.append(tagRow);
       btn.append(el("span", "muted small path", card.path));
       btn.addEventListener("click", () => void openCard(card));
       sec.append(btn);
     }
     boardEl.append(sec);
+  }
+}
+
+async function persistContent(card: Card, next: string, prev: string): Promise<boolean> {
+  undoStack.push({ path: card.path, prev });
+  contents.set(card.path, next);
+  const lines = next.split("\n");
+  let done = 0, total = 0;
+  for (const l of lines) { const m = /^\s*-\s+\[( |x|X)\]\s+/.exec(l); if (m) { total++; if (m[1]!.toLowerCase() === "x") done++; } }
+  card.tasksDone = done; card.tasksTotal = total;
+  if (exampleActive) {
+    void host.toast({ kind: "info", message: "Example only — change kept in panel memory, not written to disk." });
+    return true;
+  }
+  try {
+    await host.writeFile(card.path, next);
+    return true;
+  } catch {
+    undoStack.pop();
+    void host.toast({ kind: "error", message: "Write failed — file unchanged." });
+    return false;
   }
 }
 
@@ -292,16 +396,138 @@ async function openCard(card: Card): Promise<void> {
   for (const w of WORKFLOWS.filter((w) => ["fast-lane", "review", "retro"].includes(w.id))) {
     const b = el("button", w.id === "fast-lane" ? "primary" : "", w.label) as HTMLButtonElement;
     b.type = "button";
-    b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`, WORKFLOW_AGENT[w.id]));
+    b.addEventListener("click", () => void draft(`${w.prompt}${card.path}`, WORKFLOW_AGENT[w.id], card.path));
     actions.append(b);
   }
+  const editBtn = el("button", "", "Edit") as HTMLButtonElement;
+  editBtn.type = "button";
+  const revertBtn = el("button", "", "Revert") as HTMLButtonElement;
+  revertBtn.type = "button";
+  revertBtn.disabled = !undoStack.some((u) => u.path === card.path);
+  revertBtn.title = "Undo last task/edit change in this panel session";
+  revertBtn.addEventListener("click", async () => {
+    const entry = [...undoStack].reverse().find((u) => u.path === card.path);
+    if (!entry) return;
+    undoStack.splice(undoStack.indexOf(entry), 1);
+    contents.set(card.path, entry.prev);
+    if (!exampleActive) { try { await host.writeFile(card.path, entry.prev); } catch { /* reverted in memory */ } }
+    void host.toast({ kind: "success", message: "Reverted last change." });
+    void openCard(card);
+  });
+  actions.append(editBtn, revertBtn);
   detailEl.append(actions);
+
   const doc = el("div", "doc");
-  detailEl.append(doc);
+  const taskBox = el("div", "task-box");
+  const editor = document.createElement("textarea");
+  editor.className = "editor";
+  editor.hidden = true;
+  const saveRow = el("div", "row wrap");
+  const saveBtn = el("button", "primary", "Save") as HTMLButtonElement;
+  saveBtn.type = "button";
+  const cancelBtn = el("button", "", "Cancel") as HTMLButtonElement;
+  cancelBtn.type = "button";
+  saveRow.append(saveBtn, cancelBtn);
+  saveRow.hidden = true;
+  detailEl.append(taskBox, editor, saveRow, doc);
+
   const show = (text: string) => {
     doc.innerHTML = /\.md$/i.test(card.path) ? renderMarkdown(text) : "";
     if (!/\.md$/i.test(card.path)) doc.textContent = text;
+    renderTasks(text);
   };
+  const renderTasks = (text: string) => {
+    taskBox.replaceChildren();
+    const lines = text.split("\n");
+    const tasks = lines.map((l, i) => ({ l, i })).filter(({ l }) => /^\s*-\s+\[( |x|X)\]\s+/.test(l));
+    if (!tasks.length) { taskBox.hidden = true; return; }
+    taskBox.hidden = false;
+    taskBox.append(el("h3", "", "Tasks"));
+    for (const { l, i } of tasks) {
+      const m = /^\s*-\s+\[( |x|X)\]\s+(.*)$/.exec(l)!;
+      const done = m[1]!.toLowerCase() === "x";
+      const row = el("div", "task-row");
+      const toggle = el("button", done ? "task-check done" : "task-check", done ? "✓" : "○") as HTMLButtonElement;
+      toggle.type = "button";
+      toggle.title = done ? "Reopen task" : "Complete task";
+      toggle.addEventListener("click", async () => {
+        const cur = contents.get(card.path) ?? text;
+        const curLines = cur.split("\n");
+        curLines[i] = curLines[i]!.replace(/\[( |x|X)\]/, done ? "[ ]" : "[x]");
+        const next = curLines.join("\n");
+        if (await persistContent(card, next, cur)) void openCard(card);
+      });
+      const ask = el("button", "", "Ask AI") as HTMLButtonElement;
+      ask.type = "button";
+      ask.title = "Draft a prompt for the agent to do this task";
+      ask.addEventListener("click", () => void draft(`Use bmad-build for this task in ${card.path}:\n- [${done ? "x" : " "}] ${m[2]}\n`, "bmad-agent-dev", card.path));
+      row.append(toggle, el("span", done ? "task-text done" : "task-text", m[2]!), ask);
+      taskBox.append(row);
+    }
+  };
+  editBtn.addEventListener("click", () => {
+    editor.value = contents.get(card.path) ?? "";
+    editor.hidden = false; saveRow.hidden = false; doc.hidden = true; taskBox.hidden = true;
+    editor.focus();
+  });
+  cancelBtn.addEventListener("click", () => {
+    editor.hidden = true; saveRow.hidden = true; doc.hidden = false; taskBox.hidden = false;
+  });
+  saveBtn.addEventListener("click", async () => {
+    const cur = contents.get(card.path) ?? "";
+    if (editor.value !== cur && (await persistContent(card, editor.value, cur))) void openCard(card);
+  });
+
+  // Tags editor (manual tags persist in _bmad-output/madchamber-tags.json)
+  const tagBox = el("div", "tag-editor");
+  const renderTags = () => {
+    tagBox.replaceChildren(el("h3", "", "Tags"));
+    const row = el("div", "row wrap");
+    for (const t of allTags(card)) {
+      const chip = el("span", "tag-chip manual", `${t} ×`);
+      chip.title = "Remove manual tag (auto tags are derived)";
+      chip.addEventListener("click", async () => {
+        const cur = manualTags.get(card.path) ?? [];
+        manualTags.set(card.path, cur.filter((x) => x !== t));
+        await saveTags(); renderTags();
+      });
+      row.append(chip);
+    }
+    const input = document.createElement("input");
+    input.placeholder = "add tag…";
+    input.className = "tag-input";
+    const add = el("button", "", "Add tag") as HTMLButtonElement;
+    add.type = "button";
+    const suggest = el("button", "", "AI suggest tags") as HTMLButtonElement;
+    suggest.type = "button";
+    const doAdd = async (raw: string) => {
+      const t = raw.trim().toLowerCase().replace(/\s+/g, "-");
+      if (!t) return;
+      const cur = manualTags.get(card.path) ?? [];
+      if (!cur.includes(t)) manualTags.set(card.path, [...cur, t]);
+      await saveTags(); renderTags();
+    };
+    add.addEventListener("click", () => void doAdd(input.value));
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") void doAdd(input.value); });
+    suggest.addEventListener("click", async () => {
+      const content = (contents.get(card.path) ?? "").slice(0, 2500);
+      let suggested: string[] = deriveTags(card);
+      try {
+        const r = await host.generate({ prompt: `BMAD artifact titled "${card.title}":\n${content}\nSuggest up to 4 short lowercase tags (kebab-case), comma-separated, nothing else.`, system: "You suggest short kebab-case tags.", maxOutputTokens: 60 });
+        suggested = [...new Set([...suggested, ...r.text.split(",").map((t) => t.trim().toLowerCase().replace(/\s+/g, "-")).filter(Boolean)])];
+      } catch { /* fallback: derived tags */ }
+      const cur = manualTags.get(card.path) ?? [];
+      manualTags.set(card.path, [...new Set([...cur, ...suggested])]);
+      await saveTags(); renderTags();
+      void host.toast({ kind: "success", message: `Tags: ${suggested.join(", ")}` });
+    });
+    row.append(input, add, suggest);
+    tagBox.append(row);
+    return row;
+  };
+  detailEl.append(tagBox);
+  renderTags();
+
   if (contents.has(card.path)) show(contents.get(card.path)!);
   else {
     doc.textContent = "Loading…";
@@ -315,6 +541,14 @@ async function openCard(card: Card): Promise<void> {
   }
 }
 
+async function saveTags(): Promise<void> {
+  if (exampleActive) return;
+  const obj: Record<string, string[]> = {};
+  for (const [k, v] of manualTags) if (v.length) obj[k] = v;
+  try { await host.writeFile("_bmad-output/madchamber-tags.json", JSON.stringify(obj, null, 2)); }
+  catch { void host.toast({ kind: "error", message: "Could not save tags file." }); }
+}
+
 async function load(): Promise<void> {
   setupEl.textContent = "Scanning BMAD artifacts…";
   const files = await walk(host);
@@ -325,6 +559,18 @@ async function load(): Promise<void> {
   } catch {
     /* not installed */
   }
+  manualTags = new Map();
+  try {
+    const raw = JSON.parse((await host.readFile("_bmad-output/madchamber-tags.json")).content) as Record<string, string[]>;
+    for (const [k, v] of Object.entries(raw)) if (Array.isArray(v)) manualTags.set(k, v.filter((x) => typeof x === "string"));
+  } catch { /* no tags file yet */ }
+  try {
+    const mem = (await host.readFile("_bmad-output/madchamber-memory.md")).content;
+    const lines = mem.split("\n").map((l) => l.trim()).filter(Boolean).slice(-8);
+    const list = $("#memory-list");
+    list.replaceChildren(...lines.map((l) => el("li", "", l.replace(/^[-#*\s]+/, ""))));
+    $("#memory").hidden = lines.length === 0;
+  } catch { $("#memory").hidden = true; }
   const board = buildBoard(files);
   board.setup.hasBmad ||= hasBmad;
   cards = board.cards;
@@ -379,7 +625,32 @@ $("#q").addEventListener("input", (e) => {
   renderBoard();
 });
 const fastLane = WORKFLOWS.find((w) => w.id === "fast-lane")!;
-$("#fast").addEventListener("click", () => void draft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id]));
+$("#fast").addEventListener("click", () => void laneDraft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id]!, "Fast Lane build"));
+goalEl.addEventListener("keydown", (e) => { if (e.key === "Enter") void laneDraft(fastLane.prompt, WORKFLOW_AGENT[fastLane.id]!, "Fast Lane build"); });
+for (const chip of [...root.querySelectorAll<HTMLButtonElement>("[data-lane]")]) {
+  chip.addEventListener("click", () => {
+    const lane = chip.dataset.lane!;
+    if (lane === "annoyed") { const wf = WORKFLOWS.find((w) => w.id === "annoyed")!; void laneDraft(wf.prompt, WORKFLOW_AGENT[wf.id]!, "Just build it"); }
+    else if (lane === "plan") void laneDraft("Use madchamber-analyze then madchamber-plan for this. Stop after PRD for my review:\n\n", "bmad-agent-pm", "Plan first");
+    else void laneDraft("Use madchamber-review (bmad-code-review) on the latest change against its story criteria:\n\n", "bmad-agent-dev", "Review after");
+  });
+}
+// Prompt-injection prefs (persisted in host storage)
+void (async () => {
+  try {
+    const stored = await host.storage.get("prefs");
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) prefs = { ...prefs, ...(stored as Prefs) };
+  } catch { /* defaults */ }
+  const g = $<HTMLInputElement>("#pref-goal"), st = $<HTMLInputElement>("#pref-status"), pa = $<HTMLInputElement>("#pref-path"), cu = $<HTMLInputElement>("#pref-custom");
+  g.checked = prefs.goal; st.checked = prefs.status; pa.checked = prefs.path; cu.value = prefs.custom;
+  const save = () => { prefs = { goal: g.checked, status: st.checked, path: pa.checked, custom: cu.value }; void host.storage.set("prefs", prefs as unknown as never).catch(() => {}); };
+  for (const n of [g, st, pa]) n.addEventListener("change", save);
+  cu.addEventListener("input", save);
+})();
+// Pop-out (full page surface) + minimize to glowing ape circle
+$("#popout").addEventListener("click", () => void host.openSurface("plugin:madchamber").catch(() => void host.toast({ kind: "error", message: "Pop-out unavailable here — open BMAD from Pages for full-screen." })));
+$("#minimize").addEventListener("click", () => { $("#mini").hidden = false; });
+$("#mini-btn").addEventListener("click", () => { $("#mini").hidden = true; });
 for (const w of WORKFLOWS.filter((w) => w.id !== "fast-lane")) {
   const b = el("button", "", w.label) as HTMLButtonElement;
   b.type = "button";

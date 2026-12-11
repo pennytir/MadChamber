@@ -8,6 +8,7 @@ import {
   kindOf,
   WORKFLOWS,
   EXAMPLE_FILES,
+  deriveTags,
 } from "../build/model.mjs";
 
 test("v7 planning artifacts land in analysis/planning/solutioning", () => {
@@ -78,6 +79,13 @@ test("parsers are conservative on junk", () => {
 test("duplicate paths from overlapping scan roots collapse to one card", () => {
   const f = { path: "docs/prd.md", content: "# PRD\n" };
   assert.equal(buildBoard([f, f]).cards.length, 1);
+});
+
+test("deriveTags tags stage/kind/status/epic and title words", () => {
+  const tags = deriveTags({ path: "x", title: "Password Reset Flow", kind: "story", stage: "implementation", status: "in-progress", storyKey: "2-3", tasksDone: 0, tasksTotal: 1 });
+  assert.ok(tags.includes("implementation") && tags.includes("story") && tags.includes("in-progress"));
+  assert.ok(tags.includes("epic-2"));
+  assert.ok(tags.includes("password") && tags.includes("reset"));
 });
 
 test("packaged example files build a full demo board across all stages", () => {

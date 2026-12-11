@@ -26,7 +26,7 @@ function registered() {
 test("plugin registers status, autonomous run, file-issue, and install-agent tools", () => {
   assert.equal(plugin.id, "madchamber");
   const names = registered().map((t) => t.name).sort();
-  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_install_agent", "madchamber_install_bmad", "madchamber_run", "madchamber_status", "madchamber_update_bmad"]);
+  assert.deepEqual(names, ["madchamber_file_issue", "madchamber_install_agent", "madchamber_install_bmad", "madchamber_run", "madchamber_search", "madchamber_status", "madchamber_update_bmad"]);
 });
 
 test("setup installs a picker-visible global madchamber agent (mode: all) with routing", async () => {
@@ -113,4 +113,12 @@ test("madchamber_update_bmad dry run previews update command", async () => {
   const tool = registered().find((t) => t.name === "madchamber_update_bmad");
   const { content } = await tool.execute({ directory: "/tmp", dryRun: true }, {});
   assert.match(content, /bmad-method update -m method -t opencode -y/);
+});
+
+test("madchamber_search ranks content matches with snippets (local RAG-lite)", async () => {
+  const dir = await fixture();
+  const tool = registered().find((t) => t.name === "madchamber_search");
+  const { content } = await tool.execute({ directory: dir, query: "search" }, {});
+  assert.match(content, /1-2-search\.md \(score/);
+  assert.match(content, /L\d+: # Search|Index/);
 });

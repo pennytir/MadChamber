@@ -310,7 +310,22 @@ export function buildBoard(files: BmadFile[]): Board {
   };
 }
 
+const TAG_STOPWORDS = new Set(["example", "with", "from", "this", "that", "story", "epic", "demo"]);
+
+/** Automatic tags for a card: stage/kind/status/epic + salient title words. */
+export function deriveTags(card: Card): string[] {
+  const tags = new Set<string>([card.stage, card.kind]);
+  if (card.status !== "unknown") tags.add(card.status);
+  const epic = /^(\d+)-\d+$/.exec(card.storyKey ?? "");
+  if (epic) tags.add(`epic-${epic[1]}`);
+  for (const w of card.title.toLowerCase().split(/[^a-z0-9]+/)) {
+    if (w.length > 4 && !TAG_STOPWORDS.has(w) && tags.size < 6) tags.add(w);
+  }
+  return [...tags];
+}
+
 export function isBmadPath(path: string): boolean {
+  if (path.includes("madchamber-runs") || path.endsWith("madchamber-memory.md")) return false;
   return (
     path.startsWith("_bmad-output/") ||
     path.startsWith("_bmad/") ||

@@ -34,6 +34,25 @@ that install inside OpenChamber with the extension (see below).
   and BMAD setup (the `bmad` Chief of Staff). Buttons only *draft* in the current chat; you
   send.
 - **Badge** — count of in-progress / in-review stories on the rail icon.
+- **Task tools in detail view** — toggle story checkboxes, Ask AI per task,
+  Edit raw file, Revert last change (writes via `files` capability).
+- **Tags** — auto tags (stage/kind/status/epic/title words) on every card plus
+  manual tags persisted to `_bmad-output/madchamber-tags.json`; AI-suggest
+  button; click a chip to filter the board.
+- **Prompt injection prefs** — choose per-draft: include goal, board status,
+  file path, and a custom always-add line (persisted in host storage).
+- **Conversational Fast Lane** — goal thread bubbles in-panel with quick
+  chips (Just build it / Plan first / Review after).
+- **Project memory + local search (RAG-lite)** — panel search matches artifact
+  bodies with snippets; `madchamber_search` plugin tool does the same for
+  agents; autonomous runs append to `_bmad-output/madchamber-memory.md`,
+  surfaced in the panel. No vector store — BMAD files on disk are the memory.
+- **DiceBear avatars + JetBrains Mono** — agent chips wear CC0 Lorelei
+  DiceBear faces (chief wears the mad-monkey mark); code uses packaged
+  JetBrains Mono unless your OpenChamber theme overrides `--oc-mono`.
+- **Pop out / minimize** — header **Pop out** opens the full-page surface;
+  **Minimize** collapses the panel to a glowing ape circle that pulses when
+  agents are active — click to restore.
 - **Packaged example** — projects with no BMAD artifacts yet show a dummy
   example board (banner-labeled) with a **Try example prompt** button and
   **Clear Example**; clearing is remembered per host storage.
