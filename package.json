@@ -1,6 +1,6 @@
 {
   "name": "madchamber",
-  "version": "1.2.9",
+  "version": "1.2.10",
   "private": true,
   "type": "module",
   "scripts": {
@@ -41,12 +41,6 @@
         "face": "assets/penny.svg",
         "title": "Penny",
         "size": 72
-      },
-      "statusSection": {
-        "entry": "pet/index.html",
-        "title": "Penny",
-        "height": 88,
-        "defaultExpanded": true
       }
     }
   },

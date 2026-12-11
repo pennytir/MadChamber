@@ -36,8 +36,7 @@ test("manifest is a MadChamber panel-only extension with files+prompt, no servic
   const panelSrc = readFileSync(new URL("../src/panel.ts", import.meta.url), "utf8");
   assert.ok(panelSrc.includes(`const VERSION = "${pkg.version}"`), "panel VERSION sync");
   assert.equal(oc.contributes.service, undefined);
-  assert.equal(oc.contributes.statusSection.entry, "pet/index.html");
-  assert.ok(existsSync(new URL("../pet/index.html", import.meta.url)));
+  assert.equal(oc.contributes.statusSection, undefined);
   assert.equal(oc.contributes.pet.face, "assets/penny.svg");
   assert.ok(existsSync(new URL("../assets/penny.svg", import.meta.url)));
   assert.deepEqual(oc.contributes.origins, ["https://api.github.com"]);
