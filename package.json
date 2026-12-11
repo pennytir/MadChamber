@@ -1,6 +1,6 @@
 {
   "name": "madchamber",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -40,7 +40,7 @@
       "statusSection": {
         "entry": "status/index.html",
         "title": "Penny's Mad Chamber",
-        "height": 240,
+        "height": 120,
         "defaultExpanded": true
       }
     }

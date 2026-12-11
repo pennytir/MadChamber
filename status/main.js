@@ -2156,30 +2156,16 @@ ${GUEST_UI_LOOK_CSS}`;
   var personas = PERSONA_DEFS.map((x) => ({ ...x }));
   var exampleActive = false;
   var cardCount = 0;
-  function avatarHtml(persona) {
-    return `<span class="avatar">${AVATARS[persona.skill] ?? MASCOT}</span>`;
-  }
+  var busy = false;
+  var lastBusy = Date.now();
   function render() {
     rootEl.innerHTML = `
-    <div class="head"><span class="brand">${MASCOT}</span><strong>Penny's Mad Chamber</strong></div>
-    <p class="muted" id="status-line">${exampleActive ? "Example board" : `${cardCount} artifacts`}</p>
-    <div class="agents" id="agents"></div>
-    <div class="row"><input id="goal" placeholder="What do you want to change?" /><button type="button" id="send" class="primary">Send</button></div>
-    <div class="row">
-      <button type="button" data-wf="annoyed">Just build it</button>
-      <button type="button" data-wf="plan">Plan first</button>
-      <button type="button" data-wf="review">Review</button>
+    <div class="pet" id="pet">${MASCOT}<span class="bulb" aria-hidden="true">\u{1F4A1}</span><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></div>
+    <div class="side">
+      <strong>Penny</strong>
+      <p class="muted" id="status-line">${exampleActive ? "Example board" : `${cardCount} artifacts`}</p>
+      <div class="row"><input id="goal" placeholder="Tell Penny\u2026" /><button type="button" id="send" class="primary">Send</button></div>
     </div>`;
-    const row = rootEl.querySelector("#agents");
-    for (const persona of personas) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = persona.enabled ? "" : "disabled";
-      b.title = `${persona.name} \u2014 ${persona.role}`;
-      b.innerHTML = avatarHtml(persona);
-      b.addEventListener("click", () => void draftFor(persona));
-      row.append(b);
-    }
     const send = (workflowId) => {
       const goal = rootEl.querySelector("#goal")?.value.trim() ?? "";
       let prompt = "";
@@ -2191,22 +2177,12 @@ ${GUEST_UI_LOOK_CSS}`;
       else prompt = WORKFLOWS.find((w) => w.id === workflowId)?.prompt ?? WORKFLOWS[0].prompt;
       void host.compose({ text: prompt + goal, mode: "append" }).then(() => host.toast({ kind: "success", message: "Draft placed in the current chat. Send it to run." })).catch(() => host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." }));
     };
-    rootEl.querySelector("#send").addEventListener("click", () => send("fast-lane"));
+    rootEl.querySelector("#send").addEventListener("click", () => send("annoyed"));
     rootEl.querySelector("#goal").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") send("fast-lane");
+      if (e.key === "Enter") send("annoyed");
     });
-    for (const b of [...rootEl.querySelectorAll("[data-wf]")]) b.addEventListener("click", () => send(b.dataset.wf));
-  }
-  async function draftFor(persona) {
-    if (!persona.enabled) {
-      await host.toast({ kind: "info", message: `${persona.name} is off \u2014 drafting with Penny (chief) instead.` });
-    }
-    const wf = WORKFLOWS.find((w) => w.skill === persona.skill);
-    const prompt = wf?.prompt ?? `Use the ${persona.skill} skill as ${persona.name} (${persona.role}).
-
-`;
-    const goal = rootEl.querySelector("#goal")?.value.trim() ?? "";
-    await host.compose({ text: prompt + goal, mode: "append" }).then(() => host.toast({ kind: "success", message: "Draft placed in the current chat. Send it to run." })).catch(() => host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." }));
+    rootEl.querySelector("#pet").addEventListener("click", () => void host.openSurface("plugin:madchamber").catch(() => {
+    }));
   }
   async function refresh() {
     try {
@@ -2233,7 +2209,13 @@ ${GUEST_UI_LOOK_CSS}`;
     cardCount = count;
     exampleActive = false;
     render();
-    void host.setHeight(Math.min(320, 150 + Math.ceil(personas.length / 8) * 36)).catch(() => {
+    const pet = rootEl.querySelector("#pet");
+    pet?.classList.toggle("thinking", busy);
+    if (!busy && Date.now() - lastBusy > 6e4) {
+      pet?.classList.add("sleeping");
+      setTimeout(() => pet?.classList.remove("sleeping"), 5200);
+    }
+    void host.setHeight(120).catch(() => {
     });
   }
   var host = connectHost();
@@ -2242,6 +2224,12 @@ ${GUEST_UI_LOOK_CSS}`;
     document.documentElement.classList.add("oc-themed");
     rootEl.style.visibility = "visible";
   });
+  void host.onSession((session) => {
+    busy = session?.busy === true;
+    if (busy) lastBusy = Date.now();
+    rootEl.querySelector("#pet")?.classList.toggle("thinking", busy);
+  });
   void host.onDirectory(() => void refresh());
+  setInterval(() => void refresh(), 6e4);
   void refresh();
 })();

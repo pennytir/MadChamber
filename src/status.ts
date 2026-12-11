@@ -13,6 +13,8 @@ const WORKFLOW_AGENT: Record<string, string> = { annoyed: "bmad-agent-dev", "fas
 let personas: PersonaDef[] = PERSONA_DEFS.map((x) => ({ ...x }));
 let exampleActive = false;
 let cardCount = 0;
+let busy = false;
+let lastBusy = Date.now();
 
 function avatarHtml(persona: PersonaDef): string {
   return `<span class="avatar">${AVATARS[persona.skill] ?? MASCOT}</span>`;
@@ -20,25 +22,12 @@ function avatarHtml(persona: PersonaDef): string {
 
 function render(): void {
   rootEl.innerHTML = `
-    <div class="head"><span class="brand">${MASCOT}</span><strong>Penny's Mad Chamber</strong></div>
-    <p class="muted" id="status-line">${exampleActive ? "Example board" : `${cardCount} artifacts`}</p>
-    <div class="agents" id="agents"></div>
-    <div class="row"><input id="goal" placeholder="What do you want to change?" /><button type="button" id="send" class="primary">Send</button></div>
-    <div class="row">
-      <button type="button" data-wf="annoyed">Just build it</button>
-      <button type="button" data-wf="plan">Plan first</button>
-      <button type="button" data-wf="review">Review</button>
+    <div class="pet" id="pet">${MASCOT}<span class="bulb" aria-hidden="true">💡</span><span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span></div>
+    <div class="side">
+      <strong>Penny</strong>
+      <p class="muted" id="status-line">${exampleActive ? "Example board" : `${cardCount} artifacts`}</p>
+      <div class="row"><input id="goal" placeholder="Tell Penny…" /><button type="button" id="send" class="primary">Send</button></div>
     </div>`;
-  const row = rootEl.querySelector<HTMLElement>("#agents")!;
-  for (const persona of personas) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = persona.enabled ? "" : "disabled";
-    b.title = `${persona.name} — ${persona.role}`;
-    b.innerHTML = avatarHtml(persona);
-    b.addEventListener("click", () => void draftFor(persona));
-    row.append(b);
-  }
   const send = (workflowId: string) => {
     const goal = rootEl.querySelector<HTMLInputElement>("#goal")?.value.trim() ?? "";
     let prompt = "";
@@ -50,9 +39,9 @@ function render(): void {
       .then(() => host.toast({ kind: "success", message: "Draft placed in the current chat. Send it to run." }))
       .catch(() => host.toast({ kind: "error", message: "No chat is open. Open a session, then try again." }));
   };
-  rootEl.querySelector("#send")!.addEventListener("click", () => send("fast-lane"));
-  rootEl.querySelector<HTMLInputElement>("#goal")!.addEventListener("keydown", (e) => { if (e.key === "Enter") send("fast-lane"); });
-  for (const b of [...rootEl.querySelectorAll<HTMLButtonElement>("[data-wf]")]) b.addEventListener("click", () => send(b.dataset.wf!));
+  rootEl.querySelector("#send")!.addEventListener("click", () => send("annoyed"));
+  rootEl.querySelector<HTMLInputElement>("#goal")!.addEventListener("keydown", (e) => { if (e.key === "Enter") send("annoyed"); });
+  rootEl.querySelector("#pet")!.addEventListener("click", () => void host.openSurface("plugin:madchamber").catch(() => {}));
 }
 
 async function draftFor(persona: PersonaDef): Promise<void> {
@@ -86,7 +75,13 @@ async function refresh(): Promise<void> {
   cardCount = count;
   exampleActive = false;
   render();
-  void host.setHeight(Math.min(320, 150 + Math.ceil(personas.length / 8) * 36)).catch(() => {});
+  const pet = rootEl.querySelector("#pet");
+  pet?.classList.toggle("thinking", busy);
+  if (!busy && Date.now() - lastBusy > 60000) {
+    pet?.classList.add("sleeping");
+    setTimeout(() => pet?.classList.remove("sleeping"), 5200);
+  }
+  void host.setHeight(120).catch(() => {});
 }
 
 const host = connectHost();
@@ -95,5 +90,11 @@ host.onReady((ready) => {
   document.documentElement.classList.add("oc-themed");
   rootEl.style.visibility = "visible";
 });
+void host.onSession((session) => {
+  busy = session?.busy === true;
+  if (busy) lastBusy = Date.now();
+  rootEl.querySelector("#pet")?.classList.toggle("thinking", busy);
+});
 void host.onDirectory(() => void refresh());
+setInterval(() => void refresh(), 60000);
 void refresh();
