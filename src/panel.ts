@@ -22,7 +22,7 @@ import {
   type PersonaDef,
 } from "./model.js";
 
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const REPO_URL = "https://github.com/pennytir/MadChamber";
 const BMC_URL = "https://buymeacoffee.com/pennydoescode";
 const STAR = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25z"/></svg>`;
@@ -67,11 +67,13 @@ root.innerHTML = `
 <header class="head">
   <span class="brand-monkey">${MONKEY}</span>
   <div class="head-title"><h1>BMAD Method</h1><p id="setup" class="muted">Loading…</p></div>
-  <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span id="stars-count">—</span></button>
-  <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
-  <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
-  <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>
-  <button id="open-settings" type="button" class="icon-btn" title="Prompt settings">${GLYPH.gear}</button>
+  <div class="head-actions">
+    <button id="stars" type="button" class="stars-btn" title="GitHub stars — open repo">${STAR}<span id="stars-count">—</span></button>
+    <button id="refresh" type="button" class="icon-btn" title="Refresh">${GLYPH.refresh}</button>
+    <button id="popout" type="button" class="icon-btn" title="Pop out mini window">${GLYPH.expand}</button>
+    <button id="minimize" type="button" class="icon-btn" title="Minimize to ape circle">${GLYPH.minus}</button>
+    <button id="open-settings" type="button" class="icon-btn" title="Prompt settings">${GLYPH.gear}</button>
+  </div>
 </header>
 <section id="keypoints" class="keypoints main-view" hidden>
   <h2>Key points <span id="keypoints-kind" class="muted small"></span></h2>

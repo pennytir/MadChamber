@@ -39,8 +39,8 @@
       h2 { font-size: 0.95rem; margin: 20px 0 8px; }
       .head {
         position: sticky; top: -16px; z-index: 5;
-        margin: -16px -16px 0; padding: 14px 16px 12px;
-        display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+        margin: -16px -16px 0; padding: 10px 14px 10px;
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;
         border-radius: 0 0 22px 22px;
         background: var(--mc-glass-strong);
         -webkit-backdrop-filter: var(--mc-blur);
@@ -48,8 +48,10 @@
         border-bottom: 1.5px solid var(--mc-edge);
         box-shadow: inset 0 1px 0 var(--mc-highlight), 0 10px 30px color-mix(in srgb, var(--oc-fg) 8%, transparent);
       }
-      .head-title { flex: 1; min-width: 0; }
-      .brand-monkey svg { width: 38px; height: 38px; color: var(--mc-accent); display: block; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--oc-fg) 18%, transparent)); }
+      .head-title { flex: 1 1 220px; min-width: 0; }
+      .head-title .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .head-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; padding-top: 2px; }
+      .brand-monkey svg { width: 32px; height: 32px; color: var(--mc-accent); display: block; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--oc-fg) 18%, transparent)); }
       .row { display: flex; gap: 8px; align-items: center; } .wrap { flex-wrap: wrap; }
       .muted { color: var(--oc-muted, #a0a9b1); } .small { font-size: 0.75rem; }
       button, input {
