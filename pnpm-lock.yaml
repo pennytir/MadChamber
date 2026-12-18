@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@openchamber/sdk':
-        specifier: 2.9.1
-        version: 2.9.1
+        specifier: 2.10.1
+        version: 2.10.1
       chamberpets:
         specifier: github:pennytir/ChamberPets
         version: https://codeload.github.com/pennytir/ChamberPets/tar.gz/3d70e9559111580e39ab7926a8b06fbb70750ded
@@ -189,8 +189,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@openchamber/sdk@2.9.1':
-    resolution: {integrity: sha512-VpaTuHTspQop9Bblw1CBj3oR1ZvfDcDM88x5o1Syi09JfVnMZiblAWrXKcxgueHJrYe3Et8VfaFupqrNOR8UkQ==}
+  '@openchamber/sdk@2.10.1':
+    resolution: {integrity: sha512-ACb71tONH/8JurPbGrz1QIa/Px+oqCrlF2RKvEPQ1AII5Fh/SdF+v0w2ojywsFvLWFaCFRPOVhtfccYrrWErlQ==}
     hasBin: true
 
   '@types/node@22.20.8':
@@ -200,7 +200,7 @@ packages:
     resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
 
   chamberpets@https://codeload.github.com/pennytir/ChamberPets/tar.gz/3d70e9559111580e39ab7926a8b06fbb70750ded:
-    resolution: {tarball: https://codeload.github.com/pennytir/ChamberPets/tar.gz/3d70e9559111580e39ab7926a8b06fbb70750ded}
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/pennytir/ChamberPets/tar.gz/3d70e9559111580e39ab7926a8b06fbb70750ded}
     version: 0.2.0
 
   dompurify@3.5.1:
@@ -307,7 +307,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@openchamber/sdk@2.9.1':
+  '@openchamber/sdk@2.10.1':
     dependencies:
       zod: 4.6.7
 
