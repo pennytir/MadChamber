@@ -51,7 +51,7 @@
     "marked": "^18.4.1"
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "typescript": "^6.0.3"
   }
